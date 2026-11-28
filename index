@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CBT Tryout TKA - SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            overscroll-behavior: none;
+        }
+        /* Saat ujian aktif, kunci scroll halaman luar agar fokus ke layar penuh */
+        body.exam-kiosk-active {
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        @keyframes sirenFlash {
+            0%, 100% { background-color: rgba(153, 27, 27, 0.96); }
+            50% { background-color: rgba(220, 38, 38, 0.98); }
+        }
+        .violation-flash {
+            animation: sirenFlash 0.6s infinite;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .passage-box {
+            max-height: 330px;
+            overflow-y: auto;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; overflow: visible !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ==================== OVERLAY PELANGGARAN / TERKUNCI ==================== -->
+    <div id="securityModal" class="hidden fixed inset-0 z-[9999] violation-flash text-white flex flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-lg w-full bg-slate-900/90 border-2 border-red-400 rounded-2xl p-6 sm:p-8 shadow-2xl">
+            <div class="w-20 h-20 mx-auto mb-4 bg-red-600 rounded-full flex items-center justify-center animate-bounce">
+                <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-red-400 mb-2">PERINGATAN KEAMANAN EXAMBROWSER!</h2>
+            <p id="violationReason" class="text-base sm:text-lg text-slate-200 mb-4 font-medium">
+                Terdeteksi aktivitas meninggalkan layar penuh / navigasi halaman ujian!
+            </p>
+            <div class="bg-red-950/80 border border-red-500/50 rounded-xl p-3 mb-5">
+                <p class="text-sm text-red-200">Status Pelanggaran Tercatat:</p>
+                <p id="violationCounterText" class="text-2xl font-extrabold text-yellow-400">Pelanggaran ke-1 dari Maksimal 3</p>
+            </div>
+
+            <div id="resumeExamBox">
+                <p class="text-xs text-slate-300 mb-4">Halaman ujian dikunci dalam mode layar penuh sampai ujian selesai. Dilarang keluar fullscreen, pindah tab, atau navigasi keluar.</p>
+                <button onclick="resumeExamFullscreen()" class="w-full py-3.5 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                    Masuk Layar Penuh & Lanjutkan Ujian
+                </button>
+            </div>
+
+            <div id="proctorUnlockBox" class="hidden">
+                <p class="text-sm text-yellow-300 font-semibold mb-3">
+                    Batas pelanggaran terlampaui! Ujian dikunci otomatis. Hubungi Pengawas Ruang untuk memasukkan Token Buka Kunci.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="password" id="proctorTokenInput" placeholder="Masukkan Token Pengawas..." class="flex-1 px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-center font-bold tracking-widest uppercase focus:outline-none focus:border-yellow-400">
+                    <button onclick="unlockWithProctorToken()" class="py-3 px-5 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-extrabold rounded-xl transition">
+                        Buka Kunci
+                    </button>
+                </div>
+                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas salah! (Hint Pengawas: SMP453)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PIN PENGAWAS RESET UJIAN ==================== -->
+    <div id="resetPinModal" class="hidden fixed inset-0 z-[9500] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1">Verifikasi PIN Pengawas untuk Reset</h3>
+            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Masukkan PIN Pengawas (default: <strong>4530</strong>).</p>
+            <input type="password" id="resetPinInput" placeholder="Masukkan PIN Pengawas..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none font-bold text-center tracking-widest mb-2">
+            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Masukkan PIN 4530.</p>
+            <div class="flex justify-end gap-2 mt-3">
+                <button onclick="closeResetPinModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100">Batal</button>
+                <button onclick="confirmResetWithPin()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Reset Tryout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI / PESAN CUSTOM ==================== -->
+    <div id="customDialog" class="hidden fixed inset-0 z-[9000] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="dialogIcon" class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 id="dialogTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="dialogMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="dialogCancelBtn" onclick="closeCustomDialog()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">Batal</button>
+                <button id="dialogConfirmBtn" class="px-5 py-2.5 rounded-xl bg-blue-700 text-white font-semibold text-sm hover:bg-blue-800 transition shadow">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER UTAMA ==================== -->
+    <header class="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#0284c7] text-white shadow-md sticky top-0 z-40 border-b-4 border-yellow-400">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div id="schoolLogoContainer" class="w-12 h-14 sm:w-14 sm:h-16 shrink-0 drop-shadow-md">
+                    <svg viewBox="0 0 300 340" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M45 10 Q150 32 255 10 Q268 48 295 68 L295 195 Q295 275 150 335 Q5 275 5 195 L5 68 Q32 48 45 10 Z" fill="#ffffff"/>
+                        <path d="M51 17 Q150 38 249 17 Q261 52 287 72 L287 193 Q287 268 150 326 Q13 268 13 193 L13 72 Q39 52 51 17 Z" fill="#0f172a"/>
+                        <path d="M56 23 Q150 43 244 23 Q255 56 280 75 L280 191 Q280 262 150 318 Q20 262 20 191 L20 75 Q45 56 56 23 Z" fill="#16c624"/>
+                        <polygon points="72,38 76,49 88,49 78,56 82,67 72,60 62,67 66,56 56,49 68,49" fill="#facc15"/>
+                        <polygon points="110,38 114,49 126,49 116,56 120,67 110,60 100,67 104,56 94,49 106,49" fill="#facc15"/>
+                        <polygon points="150,29 156,44 172,44 159,54 164,69 150,59 136,69 141,54 128,44 144,44" fill="#facc15"/>
+                        <polygon points="190,38 194,49 206,49 196,56 200,67 190,60 180,67 184,56 174,49 186,49" fill="#facc15"/>
+                        <polygon points="228,38 232,49 244,49 234,56 238,67 228,60 218,67 222,56 212,49 224,49" fill="#facc15"/>
+                        <text x="150" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#0f172a">SMP</text>
+                        <text x="150" y="116" text-anchor="middle" font-family="Times New Roman, serif" font-weight="900" font-size="28" fill="#0f172a">45</text>
+                        <text x="150" y="139" text-anchor="middle" font-family="Times New Roman, serif" font-weight="900" font-size="26" fill="#0f172a">3</text>
+                        <path d="M106 96 C70 102, 52 135, 58 175 C62 198, 76 212, 85 218 L92 208 C75 190, 74 150, 92 122 C98 112, 104 103, 108 98 Z" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/>
+                        <path d="M194 96 C230 102, 248 135, 242 175 C238 198, 224 212, 215 218 L208 208 C225 190, 226 150, 208 122 C202 112, 196 103, 192 98 Z" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/>
+                        <path d="M107 142 Q128 140 150 150 Q172 140 193 142 L185 184 Q167 181 150 191 Q133 181 115 184 Z" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                        <line x1="150" y1="150" x2="150" y2="191" stroke="#0f172a" stroke-width="2.5"/>
+                        <path d="M107 96 L142 168 L138 170 L114 96 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                        <path d="M193 96 L158 168 L162 170 L186 96 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                        <path d="M84 226 A72 52 0 0 1 216 226 Z" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                        <path d="M40 218 L66 210 L62 224 Q150 264 238 224 L234 210 L260 218 L248 232 L256 244 L235 239 Q150 284 65 239 L44 244 L52 232 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                        <path id="ribbonCurve" d="M68 234 Q150 274 232 234" fill="none"/>
+                        <text font-family="Arial Narrow, Arial, sans-serif" font-weight="900" font-size="14.5" fill="#0f172a" letter-spacing="0.5">
+                            <textPath href="#ribbonCurve" startOffset="50%" text-anchor="middle">MAJENANG - KEDUNGPRING</textPath>
+                        </text>
+                        <polygon points="95,258 98,267 108,267 100,273 103,282 95,276 87,282 90,273 82,267 92,267" fill="#facc15"/>
+                        <polygon points="131,268 134,277 144,277 136,283 139,292 131,286 123,292 126,283 118,277 128,277" fill="#facc15"/>
+                        <polygon points="169,268 172,277 182,277 174,283 177,292 169,286 161,292 164,283 156,277 166,277" fill="#facc15"/>
+                        <polygon points="205,258 208,267 218,267 210,273 213,282 205,276 197,282 200,273 192,267 202,267" fill="#facc15"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-500 text-slate-950 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">Tryout CBT HOTS</span>
+                        <span class="hidden sm:inline-block bg-yellow-400 text-slate-950 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded">FULLSCREEN KIOSK</span>
+                    </div>
+                    <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight mt-0.5">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h1>
+                    <p class="text-[11px] sm:text-xs text-blue-100">Tryout Tes Kemampuan Akademik (TKA) Literasi Teks Panjang</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-right">
+                <div id="headerStudentBadge" class="hidden md:flex items-center gap-2.5 bg-blue-950/60 border border-blue-400/30 px-3 py-1.5 rounded-xl">
+                    <div class="w-8 h-8 rounded-full bg-yellow-400 text-slate-900 font-bold flex items-center justify-center text-sm">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <div class="text-left">
+                        <p id="headerStudentName" class="text-xs font-bold text-white truncate max-w-[140px]">Peserta Ujian</p>
+                        <p id="headerStudentClass" class="text-[10px] text-blue-200">Kelas IX</p>
+                    </div>
+                </div>
+                <button id="lockScreenBtn" onclick="manualLockOrRestoreFullscreen()" title="Kunci Layar / Pulihkan Fullscreen" class="hidden sm:inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span>Layar Penuh</span>
+                </button>
+                <button id="muteAlarmBtn" onclick="toggleAlarmMute()" title="Bisukan / Aktifkan Suara Peringatan" class="inline-flex items-center gap-1 bg-slate-900/70 hover:bg-slate-900 border border-white/25 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">
+                    <span id="muteAlarmIcon">🔊</span>
+                    <span id="muteAlarmText" class="hidden md:inline">Suara Aktif</span>
+                </button>
+                <div id="securityStatusBadge" class="flex items-center gap-1.5 bg-emerald-950/70 border border-emerald-400/40 px-2.5 py-1.5 rounded-xl">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-[11px] font-bold text-emerald-300 hidden sm:inline">Mode Terkunci Aktif</span>
+                    <span class="text-[11px] font-bold text-emerald-300 sm:hidden">LOCKED</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: HALAMAN LOGIN PESERTA ==================== -->
+    <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="lg:col-span-5 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold mb-4">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        LAYAR PENUH TANPA NAVIGASI
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold mb-3 leading-snug">Struktur Pelaksanaan Tryout TKA</h2>
+                    <p class="text-xs sm:text-sm text-blue-200 mb-5">Ujian berjalan dalam mode layar penuh sampai selesai tanpa navigasi keluar:</p>
+
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <p class="font-bold text-white">Tahap 1: Latihan Soal (10 Menit)</p>
+                                <p class="text-blue-200 text-xs">5 soal simulasi analisis teks &amp; variasi format soal TKA.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-yellow-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <p class="font-bold text-white">Tahap 2: Bahasa Indonesia & Literasi (75 Menit)</p>
+                                <p class="text-blue-200 text-xs">30 soal berbasis teks panjang (cerpen, artikel, ulasan, laporan &amp; kebahasaan).</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-sky-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <p class="font-bold text-white">Tahap 3: Survei Karakter (20 Menit)</p>
+                                <p class="text-blue-200 text-xs">15 pernyataan profil pelajar Pancasila &amp; skenario sikap.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/15 text-xs text-red-200 bg-red-950/40 p-3 rounded-xl border border-red-500/30">
+                    <p class="font-bold text-red-300 mb-1">⚠ Aturan Keamanan Layar Penuh:</p>
+                    <ul class="list-disc list-inside space-y-1 text-[11px]">
+                        <li>Saat tombol mulai ditekan, layar langsung masuk <strong>Fullscreen</strong> menyembunyikan tab &amp; bilah alamat.</li>
+                        <li>Navigasi mundur/maju browser diblokir dan keluar layar penuh akan mengunci ujian.</li>
+                        <li>Maksimal <strong>3x pelanggaran</strong> sebelum ujian dikunci hingga token pengawas dimasukkan.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+                <div class="mb-6">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Login Peserta Ujian Layar Penuh</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleStartExam(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lengkap Peserta</label>
+                        <input type="text" id="inputName" required placeholder="Contoh: Ahmad Fauzi Ramadhan" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">NISN / Nomor Peserta</label>
+                            <input type="text" id="inputNisn" required placeholder="Contoh: 0091234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kelas</label>
+                            <select id="inputClass" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-white transition">
+                                <option value="9A" selected>Kelas IXA</option>
+                                <option value="9B">Kelas IXB</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Token Ujian</label>
+                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Token Aktif: <strong>TKA2026</strong></span>
+                        </div>
+                        <input type="text" id="inputToken" value="TKA2026" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
+                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Gunakan token: TKA2026</p>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            BUKA LAYAR PENUH & MULAI UJIAN
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 2: ANTARMUKA UTAMA UJIAN CBT ==================== -->
+    <div id="examView" class="hidden flex-1 flex flex-col overflow-y-auto">
+        <div class="bg-white border-b border-slate-200 shadow-sm px-3 sm:px-6 py-2.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="stageBadge" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-800 font-extrabold text-xs sm:text-sm">
+                        TAHAP 1: LATIHAN SOAL
+                    </span>
+                    <span id="questionCounterHeader" class="text-xs sm:text-sm font-bold text-slate-600">
+                        Soal No. <span id="currentQNumDisplay" class="text-blue-700 text-base">1</span> dari <span id="totalQNumDisplay">5</span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+                    <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+                        <span class="text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
+                        <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-2 py-0.5 rounded text-xs font-bold hover:bg-white transition">A-</button>
+                        <button onclick="setFontSize('base')" id="fontBtn-base" class="px-2 py-0.5 rounded text-sm font-bold bg-white shadow-sm text-blue-700 transition">A</button>
+                        <button onclick="setFontSize('lg')" id="fontBtn-lg" class="px-2 py-0.5 rounded text-base font-bold hover:bg-white transition">A+</button>
+                    </div>
+
+                    <div id="timerContainer" class="flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1.5 rounded-xl border-2 border-blue-500 shadow">
+                        <svg class="w-4 h-4 text-yellow-400 animate-spin" style="animation-duration: 8s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div class="text-right">
+                            <p class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Sisa Waktu</p>
+                            <p id="timerDisplay" class="font-mono font-extrabold text-sm sm:text-base text-yellow-400 tracking-wider">10:00</p>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleSidebarMobile()" class="lg:hidden px-3 py-2 bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        Daftar Soal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-md border border-slate-200 flex flex-col min-h-[500px]">
+                <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/80 rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
+                    <span id="questionTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 border border-sky-200">
+                        Pilihan Ganda
+                    </span>
+                    <span id="questionDomainBadge" class="text-xs font-semibold text-slate-500">
+                        Simulasi Literasi Teks Panjang
+                    </span>
+                </div>
+
+                <div id="questionBodyContainer" class="p-5 sm:p-7 flex-1 text-base leading-relaxed space-y-5"></div>
+
+                <div class="p-4 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+                    <button id="prevBtn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        Soal Sebelumnya
+                    </button>
+
+                    <button id="doubtBtn" onclick="toggleDoubt()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
+                        <input type="checkbox" id="doubtCheckbox" class="w-4 h-4 accent-slate-900 pointer-events-none">
+                        Ragu-Ragu
+                    </button>
+
+                    <button id="nextBtn" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+                        Soal Berikutnya
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+
+                    <button id="finishStageBtn" onclick="confirmFinishStage()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        Selesai Tahap Ini
+                    </button>
+                </div>
+            </div>
+
+            <aside id="questionSidebar" class="hidden lg:block lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sticky top-24">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                    <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-wider">Navigasi Nomor Soal</h3>
+                    <button onclick="toggleSidebarMobile()" class="lg:hidden text-slate-400 hover:text-slate-700">✕</button>
+                </div>
+
+                <div id="questionGrid" class="grid grid-cols-5 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+
+                <div class="mt-5 pt-4 border-t border-slate-200 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-blue-700 inline-block"></span> Sedang Dibuka
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-emerald-600 inline-block"></span> Sudah Dijawab
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-amber-400 inline-block"></span> Ragu-Ragu
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum Dijawab
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-600">Catatan Pelanggaran Tab:</span>
+                    <span id="sidebarViolationBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 / 3</span>
+                </div>
+
+                <div class="mt-3 bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-extrabold text-amber-900">Mode Uji Cepat Pengawas</p>
+                            <p class="text-[10px] text-amber-700">Lompati sisa waktu tahap saat meninjau aplikasi</p>
+                        </div>
+                        <button onclick="fastForwardStage()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-[11px] shrink-0 transition">
+                            Uji Cepat Tahap
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="confirmFinishStage()" class="mt-3 w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition">
+                    Kumpulkan & Selesai Tahap
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: HALAMAN HASIL & REKAPITULASI ==================== -->
+    <div id="resultView" class="hidden flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-[#1e3a8a] to-[#0284c7] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-b-4 border-yellow-400">
+                <div>
+                    <span class="bg-emerald-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Sertifikat & Rekap Hasil Tryout</span>
+                    <h2 class="text-xl sm:text-3xl font-extrabold mt-2">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h2>
+                    <p class="text-xs sm:text-sm text-blue-100">Laporan Hasil Tryout TKA Bahasa Indonesia & Literasi Teks Panjang</p>
+                </div>
+                <div class="text-center sm:text-right bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-3 rounded-2xl shrink-0">
+                    <p class="text-xs uppercase tracking-wider text-blue-200">Skor Literasi TKA</p>
+                    <p id="finalNumeracyScore" class="text-4xl sm:text-5xl font-extrabold text-yellow-400">0</p>
+                    <p class="text-[11px] text-blue-100">Skala 0 - 100</p>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">Nama Peserta:</span>
+                            <span id="resName" class="font-bold text-slate-900">-</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">NISN / No. Peserta:</span>
+                            <span id="resNisn" class="font-bold text-slate-900">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Kelas:</span>
+                            <span id="resClass" class="font-bold text-slate-900">-</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">Waktu Selesai:</span>
+                            <span id="resTimestamp" class="font-bold text-slate-900">-</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">Integritas Layar Penuh:</span>
+                            <span id="resViolations" class="font-bold text-emerald-700">0 Pelanggaran</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Predikat Karakter:</span>
+                            <span id="resCharacterBadge" class="font-bold text-blue-700">Sangat Baik</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60">
+                        <p class="text-xs font-bold text-emerald-800 uppercase">Tahap 1: Latihan CBT (10 Menit)</p>
+                        <p id="resStage1Summary" class="text-xl font-extrabold text-slate-900 mt-1">0 / 5 Benar</p>
+                        <p class="text-xs text-slate-600 mt-1">Simulasi analisis teks &amp; variasi format soal selesai.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl border border-blue-200 bg-blue-50/60">
+                        <p class="text-xs font-bold text-blue-800 uppercase">Tahap 2: Bahasa Indonesia & Literasi (75 Menit)</p>
+                        <p id="resStage2Summary" class="text-xl font-extrabold text-slate-900 mt-1">0 / 30 Benar</p>
+                        <p id="resStage2Category" class="text-xs text-slate-600 mt-1">Kategori: Perlu Intervensi</p>
+                    </div>
+                    <div class="p-4 rounded-2xl border border-purple-200 bg-purple-50/60">
+                        <p class="text-xs font-bold text-purple-800 uppercase">Tahap 3: Survei Karakter (20 Menit)</p>
+                        <p id="resCharacterScore" class="text-xl font-extrabold text-slate-900 mt-1">0%</p>
+                        <p class="text-xs text-slate-600 mt-1">Indeks Profil Pelajar Pancasila</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-blue-700 rounded-full"></span>
+                        Rekap & Pembahasan Singkat Bahasa Indonesia & Literasi (30 Soal)
+                    </h3>
+                    <div id="reviewListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-2 border border-slate-200 rounded-2xl p-4 bg-slate-50"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 no-print">
+                    <button onclick="window.print()" class="px-6 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm flex items-center gap-2 shadow-md transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Cetak / Simpan Hasil
+                    </button>
+                    <button onclick="openResetPinModal()" class="px-5 py-3 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-sm transition">
+                        Ulangi Tryout (Reset)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 1. BANK SOAL TEKS PANJANG & HOTS ====================
+        const stage1Questions = [
+            {
+                id: 'L1',
+                type: 'single',
+                domain: 'Latihan Inferensi Teks Panjang',
+                passageTitle: 'Teks Latihan: Pojok Baca di Sudut Lorong',
+                passage: `Sejak awal semester, sudut lorong di samping ruang kelas IX tidak lagi sekadar tempat menaruh pot tanaman. Tiga meja kayu panjang dan rak buku berlapis pelitur dipasang rapi oleh siswa bersama wali kelas. Setiap istirahat pertama, bel belum sempat berbunyi dua kali ketika beberapa siswa sudah duduk menyebar, ada yang membuka buku ensiklopedia bergambar, ada pula yang saling bertukar catatan ringkasan pelajaran.\n\nPerubahan kecil itu ternyata memengaruhi suasana belajar pada jam berikutnya. Siswa yang semula sering datang terlambat masuk kelas setelah istirahat kini lebih mudah diajak berkumpul karena bacaan yang mereka pegang sering memantik diskusi ringan tentang fenomena sehari-hari. Guru pun memanfaatkan momen tersebut untuk mengaitkan topik bacaan dengan materi diskusi kelas tanpa perlu mengulang penjelasan dari nol.`,
+                text: 'Berdasarkan teks tersebut, perubahan paling nyata yang muncul setelah pojok baca difungsikan adalah ....',
+                options: [
+                    'Jumlah koleksi buku di perpustakaan utama bertambah dua kali lipat setiap pekan',
+                    'Siswa lebih mudah diajak kembali ke kelas dan topik bacaan memicu diskusi pelajaran',
+                    'Jam istirahat siswa diperpanjang agar semua siswa mendapat giliran membaca',
+                    'Guru meniadakan sesi diskusi kelas karena seluruh materi sudah dibahas di lorong'
+                ],
+                correct: 1,
+                explanation: 'Paragraf kedua menjelaskan bahwa siswa lebih mudah diajak berkumpul kembali ke kelas dan bacaan memantik diskusi yang terhubung dengan materi.'
+            },
+            {
+                id: 'L2',
+                type: 'multiple',
+                domain: 'Latihan Pilihan Ganda Kompleks - Teks Panjang',
+                passageTitle: 'Teks Latihan: Catatan Kecil tentang Membaca Cepat',
+                passage: `Banyak pembaca pemula mengira membaca cepat berarti melompati bagian penting demi mengejar jumlah halaman. Padahal, membaca efektif menuntut penyesuaian kecepatan sesuai tujuan baca dan tingkat kesulitan teks. Ketika membaca panduan keselamatan atau teks argumentasi yang padat istilah, pembaca perlu memperlambat laju mata, menandai gagasan pokok tiap paragraf, lalu menghubungkannya dengan bukti yang disajikan penulis.\n\nSebaliknya, saat menelusuri daftar isi, subjudul, atau artikel ringan untuk mencari informasi tertentu, teknik memindai (scanning) dan melayap (skimming) membantu pembaca menemukan bagian yang relevan tanpa kelelahan berlebihan. Keterampilan mengatur tempo inilah yang membedakan pembaca aktif dari sekadar penyelesai halaman.`,
+                text: 'Pernyataan yang sesuai dengan isi teks tersebut adalah .... (Pilih semua jawaban yang benar)',
+                options: [
+                    'Kecepatan membaca idealnya disesuaikan dengan tujuan serta kerumitan teks.',
+                    'Teks padat istilah memerlukan ketelitian lebih dibanding sekadar mengejar jumlah halaman.',
+                    'Membaca cepat selalu berarti melewati seluruh paragraf kedua dan ketiga.',
+                    'Teknik skimming dan scanning berguna saat menelusuri struktur atau mencari informasi spesifik.'
+                ],
+                correct: [0, 1, 3],
+                explanation: 'Teks menegaskan penyesuaian tempo baca sesuai tujuan/kesulitan teks, ketelitian pada teks padat, serta fungsi skimming/scanning.'
+            },
+            {
+                id: 'L3',
+                type: 'truefalse',
+                domain: 'Latihan Benar / Salah - Evaluasi Pernyataan',
+                passageTitle: 'Teks Latihan: Etika Mengutip Pendapat',
+                passage: `Dalam menyusun karya tulis atau tanggapan tertulis, mengutip pendapat orang lain merupakan hal yang wajar untuk memperkuat argumen. Namun, menyalin kalimat persis seperti aslinya tanpa menyebutkan sumber atau menuliskannya seolah-olah gagasan sendiri merupakan bentuk pelanggaran integritas akademik yang merugikan penulis maupun pembaca yang ingin menelusuri rujukan aslinya.`,
+                text: 'Tentukan Benar atau Salah: "Menyalin kalimat utuh dari sumber lain tanpa mencantumkan rujukan dapat diterima asalkan isinya singkat."',
+                options: ['Benar', 'Salah'],
+                correct: 1,
+                explanation: 'Salah. Mengutip pendapat orang lain wajib mencantumkan sumber rujukan secara jelas agar tidak melanggar integritas kepenulisan.'
+            },
+            {
+                id: 'L4',
+                type: 'single',
+                domain: 'Latihan Analisis Grafik & Teks Pendamping',
+                passageTitle: 'Catatan Peminjaman Buku Tematik',
+                passage: `Selama empat minggu pelaksanaan program baca mandiri, pengelola perpustakaan mencatat tren peminjaman buku nonfiksi di tingkat SMP. Pada minggu pertama, buku biografi lebih banyak dipinjam karena baru diperkenalkan. Memasuki minggu ketiga, buku sains populer dan keterampilan praktis melonjak tajam seiring adanya tugas proyek pengamatan lingkungan.`,
+                svg: `<svg viewBox="0 0 380 140" class="w-full max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-2">
+                        <line x1="45" y1="112" x2="355" y2="112" stroke="#64748b" stroke-width="2"/>
+                        <line x1="45" y1="20" x2="45" y2="112" stroke="#64748b" stroke-width="2"/>
+                        <rect x="65" y="68" width="44" height="44" fill="#38bdf8" rx="4"/><text x="87" y="62" text-anchor="middle" font-size="10" font-weight="bold">18</text><text x="87" y="126" text-anchor="middle" font-size="10">Mgg 1</text>
+                        <rect x="140" y="54" width="44" height="58" fill="#3b82f6" rx="4"/><text x="162" y="48" text-anchor="middle" font-size="10" font-weight="bold">25</text><text x="162" y="126" text-anchor="middle" font-size="10">Mgg 2</text>
+                        <rect x="215" y="26" width="44" height="86" fill="#1d4ed8" rx="4"/><text x="237" y="20" text-anchor="middle" font-size="10" font-weight="bold">41</text><text x="237" y="126" text-anchor="middle" font-size="10">Mgg 3</text>
+                        <rect x="290" y="34" width="44" height="78" fill="#0284c7" rx="4"/><text x="312" y="28" text-anchor="middle" font-size="10" font-weight="bold">37</text><text x="312" y="126" text-anchor="middle" font-size="10">Mgg 4</text>
+                      </svg>`,
+                text: 'Simpulan yang paling tepat memadukan data grafik dan teks adalah ....',
+                options: [
+                    'Peminjaman mencapai puncak pada minggu ketiga sejalan dengan kebutuhan referensi proyek pengamatan',
+                    'Peminjaman terus menurun sejak minggu pertama hingga minggu keempat',
+                    'Minggu keempat mencatat peminjaman terendah karena libur semester',
+                    'Grafik menunjukkan jumlah peminjaman selalu di bawah 20 eksemplar per minggu'
+                ],
+                correct: 0,
+                explanation: 'Grafik memuncak pada Minggu 3 (41) dan teks menjelaskan lonjakan tersebut terjadi seiring tugas proyek pengamatan lingkungan.'
+            },
+            {
+                id: 'L5',
+                type: 'short',
+                domain: 'Latihan Isian Singkat - Kosakata Kontekstual',
+                passageTitle: 'Teks Latihan: Menyaring Informasi',
+                passage: `Sebelum meneruskan sebuah kabar kepada orang lain, pembaca yang cermat akan meneliti kebenaran isi, mengecek kesesuaian waktu kejadian, serta memastikan tidak ada bagian kalimat yang dipotong agar maknanya tidak menyimpang.`,
+                text: 'Satu kata yang tepat untuk menyebut kabar bohong atau informasi yang tidak sesuai fakta dan menyesatkan adalah ....',
+                correct: 'hoaks',
+                explanation: 'Informasi bohong atau tidak sesuai fakta yang sengaja disebarkan disebut hoaks.'
+            }
+        ];
+
+        const stage2Questions = [
+            {
+                id: 'B1',
+                type: 'single',
+                domain: 'Sastra: Analisis Konflik & Tokoh',
+                passageTitle: 'Cerpen: Peta di Balik Lemari Kayu',
+                passage: `Hujan rintik mengetuk kaca jendela ruang tengah sejak pukul empat sore. Raka duduk bersila di depan lemari kayu tua milik kakeknya yang beraroma kapur barus dan kertas lama. Di laci paling bawah, ia menemukan gulungan kertas manila yang ujungnya sudah menguning. Saat dibentangkan pelan-pelan, tampak sketsa jalur irigasi lama, titik-titik pohon trembesi, serta catatan kecil tulisan tangan kakek mengenai saluran air yang dulu mengalirkan air sawah saat musim kemarau panjang.\n\nSelama dua pekan terakhir, warga desa mengeluhkan debit air di petak sawah bagian timur yang cepat menyusut begitu hujan jarang turun. Beberapa orang menduga pintu air utama tersumbat lumpur, sementara yang lain menyalahkan pergantian musim. Raka teringat sketsa itu. Esok paginya, ia mengajak ayahnya dan dua tetangga menelusuri semak di tepi tanggul lama. Benar saja, di balik rimbunan bambu terdapat saluran batu yang tertutup tanah longsor sejak bertahun-tahun lalu.\n\nRaka tidak langsung menggali sendirian. Ia mencatat posisi saluran itu, memotret kondisinya, lalu memaparkannya pada pertemuan warga di balai desa agar perbaikan dilakukan bersama dengan memperhitungkan keselamatan tebing.`,
+                text: 'Sikap tokoh Raka yang menunjukkan kematangan berpikir dalam menyelesaikan masalah warga adalah ....',
+                options: [
+                    'Menyimpan temuan sketsa itu sendirian agar dianggap paling berjasa oleh warga',
+                    'Langsung membongkar tanggul tanpa berdiskusi dengan keluarga maupun warga',
+                    'Memastikan kondisi lapangan bersama warga lalu menyusun usulan perbaikan yang terukur',
+                    'Menyalahkan pihak tertentu atas menyusutnya air di petak sawah timur'
+                ],
+                correct: 2,
+                explanation: 'Raka mengecek kondisi nyata bersama ayah dan tetangga, lalu melaporkannya untuk ditangani bersama dengan mempertimbangkan keselamatan.'
+            },
+            {
+                id: 'B2',
+                type: 'single',
+                domain: 'Sastra: Makna Tersirat & Latar',
+                passageTitle: 'Cerpen: Peta di Balik Lemari Kayu',
+                passage: `Hujan rintik mengetuk kaca jendela ruang tengah sejak pukul empat sore. Raka duduk bersila di depan lemari kayu tua milik kakeknya yang beraroma kapur barus dan kertas lama. Di laci paling bawah, ia menemukan gulungan kertas manila yang ujungnya sudah menguning. Saat dibentangkan pelan-pelan, tampak sketsa jalur irigasi lama, titik-titik pohon trembesi, serta catatan kecil tulisan tangan kakek mengenai saluran air yang dulu mengalirkan air sawah saat musim kemarau panjang.\n\nSelama dua pekan terakhir, warga desa mengeluhkan debit air di petak sawah bagian timur yang cepat menyusut begitu hujan jarang turun. Beberapa orang menduga pintu air utama tersumbat lumpur, sementara yang lain menyalahkan pergantian musim. Raka teringat sketsa itu. Esok paginya, ia mengajak ayahnya dan dua tetangga menelusuri semak di tepi tanggul lama. Benar saja, di balik rimbunan bambu terdapat saluran batu yang tertutup tanah longsor sejak bertahun-tahun lalu.`,
+                text: 'Keberadaan sketsa tulisan tangan kakek pada cerita tersebut berfungsi sebagai ....',
+                options: [
+                    'Penghambat utama karena membuat Raka menunda pekerjaan sekolah',
+                    'Petunjuk awal yang menghubungkan pengetahuan masa lalu dengan solusi masalah kini',
+                    'Bukti bahwa saluran air di desa tersebut tidak pernah berfungsi sejak awal',
+                    'Alasan bagi warga untuk menghentikan pengairan sawah bagian timur'
+                ],
+                correct: 1,
+                explanation: 'Sketsa buatan kakek memberi petunjuk jalur saluran batu lama yang membantu menemukan penyebab berkurangnya air sawah.'
+            },
+            {
+                id: 'B3',
+                type: 'multiple',
+                domain: 'Sastra: Evaluasi Unsur Cerita',
+                passageTitle: 'Cerpen: Peta di Balik Lemari Kayu',
+                passage: `Hujan rintik mengetuk kaca jendela ruang tengah sejak pukul empat sore. Raka duduk bersila di depan lemari kayu tua milik kakeknya yang beraroma kapur barus dan kertas lama. Di laci paling bawah, ia menemukan gulungan kertas manila yang ujungnya sudah menguning. Saat dibentangkan pelan-pelan, tampak sketsa jalur irigasi lama, titik-titik pohon trembesi, serta catatan kecil tulisan tangan kakek mengenai saluran air yang dulu mengalirkan air sawah saat musim kemarau panjang.\n\nSelama dua pekan terakhir, warga desa mengeluhkan debit air di petak sawah bagian timur yang cepat menyusut begitu hujan jarang turun. Beberapa orang menduga pintu air utama tersumbat lumpur, sementara yang lain menyalahkan pergantian musim. Raka teringat sketsa itu. Esok paginya, ia mengajak ayahnya dan dua tetangga menelusuri semak di tepi tanggul lama. Benar saja, di balik rimbunan bambu terdapat saluran batu yang tertutup tanah longsor sejak bertahun-tahun lalu.\n\nRaka tidak langsung menggali sendirian. Ia mencatat posisi saluran itu, memotret kondisinya, lalu memaparkannya pada pertemuan warga di balai desa agar perbaikan dilakukan bersama dengan memperhitungkan keselamatan tebing.`,
+                text: 'Manakah pernyataan yang tepat mengenai latar dan alur cerita tersebut? (Pilih lebih dari satu)',
+                options: [
+                    'Latar waktu mencakup sore hari saat hujan rintik hingga keesokan paginya.',
+                    'Masalah utama muncul dari keluhan menyusutnya air sawah bagian timur.',
+                    'Penyelesaian masalah dilakukan melalui kerja sama dan musyawarah warga.',
+                    'Seluruh peristiwa terjadi di lingkungan perkotaan modern pada malam hari.'
+                ],
+                correct: [0, 1, 2],
+                explanation: 'Ketiga pernyataan pertama sesuai dengan isi teks; latar tempat berada di lingkungan desa dengan sawah dan tanggul.'
+            },
+            {
+                id: 'B4',
+                type: 'truefalse',
+                domain: 'Sastra: Ketepatan Interpretasi',
+                passageTitle: 'Cerpen: Peta di Balik Lemari Kayu',
+                passage: `Selama dua pekan terakhir, warga desa mengeluhkan debit air di petak sawah bagian timur yang cepat menyusut begitu hujan jarang turun. Beberapa orang menduga pintu air utama tersumbat lumpur, sementara yang lain menyalahkan pergantian musim. Raka teringat sketsa itu. Esok paginya, ia mengajak ayahnya dan dua tetangga menelusuri semak di tepi tanggul lama. Benar saja, di balik rimbunan bambu terdapat saluran batu yang tertutup tanah longsor sejak bertahun-tahun lalu.`,
+                text: 'Benar atau Salah: "Dugaan warga tentang pintu air utama yang tersumbat lumpur terbukti menjadi satu-satunya penyebab berkurangnya air sawah."',
+                options: ['Benar', 'Salah'],
+                correct: 1,
+                explanation: 'Salah. Penelusuran Raka menemukan saluran batu yang tertutup tanah longsor di balik rimbunan bambu di tepi tanggul lama.'
+            },
+            {
+                id: 'B5',
+                type: 'short',
+                domain: 'Kebahasaan: Makna Kata dalam Konteks',
+                passageTitle: 'Cerpen: Peta di Balik Lemari Kayu',
+                passage: `Selama dua pekan terakhir, warga desa mengeluhkan debit air di petak sawah bagian timur yang cepat menyusut begitu hujan jarang turun.`,
+                text: 'Pada kalimat tersebut, kata "menyusut" paling tepat bermakna .... (tulis 1 kata, misal: berkurang)',
+                correct: 'berkurang',
+                explanation: 'Dalam konteks debit air, "menyusut" berarti berkurang volumenya.'
+            },
+            {
+                id: 'B6',
+                type: 'single',
+                domain: 'Informasi: Gagasan Pokok & Struktur Eksposisi',
+                passageTitle: 'Artikel: Menjaga Daya Ingat di Tengah Banjir Informasi',
+                passage: `Setiap hari, seseorang dapat terpapar ratusan potongan informasi singkat mulai dari notifikasi pesan, unggahan status, hingga judul berita sensasional. Kemudahan akses informasi memang mempercepat proses belajar, tetapi pola konsumsi yang terfragmentasi—berpindah topik setiap beberapa detik—cenderung membuat perhatian mudah terpecah. Akibatnya, pembaca sering merasa sudah "tahu banyak" hanya karena membaca sekilas, padahal belum memahami alur penalaran secara utuh.\n\nUntuk mengimbangi arus informasi cepat tersebut, membaca teks panjang secara tuntas menjadi latihan mental yang penting. Ketika membaca satu artikel atau cerita utuh, otak dilatih menahan fokus pada satu benang merah, membandingkan klaim dengan data pendukung, serta menyusun kesimpulan sendiri. Kebiasaan ini tidak mengharuskan pembaca menjauhi teknologi, melainkan menempatkan gawai sebagai alat bantu yang dikendalikan oleh tujuan belajar yang jelas.\n\nDi lingkungan sekolah, pembiasaan membaca mendalam dapat dimulai dari kegiatan sederhana, seperti berdiskusi tentang alasan di balik sebuah simpulan atau menuliskan kembali gagasan utama dengan bahasa sendiri. Dengan cara ini, literasi tidak berhenti pada kemampuan melafalkan kata, tetapi tumbuh menjadi ketahanan berpikir kritis.`,
+                text: 'Masalah utama yang disoroti pada paragraf pertama artikel tersebut adalah ....',
+                options: [
+                    'Mahalnya biaya akses internet untuk keperluan belajar siswa di sekolah',
+                    'Pola konsumsi informasi terpotong-potong yang membuat perhatian terpecah dan pemahaman dangkal',
+                    'Larangan penggunaan gawai di seluruh area sekolah selama jam belajar',
+                    'Kurangnya jumlah judul berita singkat yang beredar setiap hari'
+                ],
+                correct: 1,
+                explanation: 'Paragraf pertama menyoroti paparan informasi singkat yang berpindah cepat sehingga perhatian terpecah dan pemahaman tidak utuh.'
+            },
+            {
+                id: 'B7',
+                type: 'single',
+                domain: 'Informasi: Hubungan Antarparagraf',
+                passageTitle: 'Artikel: Menjaga Daya Ingat di Tengah Banjir Informasi',
+                passage: `Setiap hari, seseorang dapat terpapar ratusan potongan informasi singkat mulai dari notifikasi pesan, unggahan status, hingga judul berita sensasional. Kemudahan akses informasi memang mempercepat proses belajar, tetapi pola konsumsi yang terfragmentasi—berpindah topik setiap beberapa detik—cenderung membuat perhatian mudah terpecah. Akibatnya, pembaca sering merasa sudah "tahu banyak" hanya karena membaca sekilas, padahal belum memahami alur penalaran secara utuh.\n\nUntuk mengimbangi arus informasi cepat tersebut, membaca teks panjang secara tuntas menjadi latihan mental yang penting. Ketika membaca satu artikel atau cerita utuh, otak dilatih menahan fokus pada satu benang merah, membandingkan klaim dengan data pendukung, serta menyusun kesimpulan sendiri. Kebiasaan ini tidak mengharuskan pembaca menjauhi teknologi, melainkan menempatkan gawai sebagai alat bantu yang dikendalikan oleh tujuan belajar yang jelas.`,
+                text: 'Bagaimana keterkaitan isi antara paragraf pertama dan paragraf kedua?',
+                options: [
+                    'Paragraf kedua menyangkal seluruh manfaat informasi digital yang disebut di paragraf pertama',
+                    'Paragraf kedua menawarkan langkah penyeimbang atas dampak membaca terpotong-potong di paragraf pertama',
+                    'Paragraf kedua berisi contoh peristiwa sejarah yang tidak berkaitan dengan paragraf pertama',
+                    'Paragraf pertama membahas aturan ujian, sedangkan paragraf kedua membahas jadwal olahraga'
+                ],
+                correct: 1,
+                explanation: 'Paragraf kedua menyajikan solusi/latihan membaca teks panjang secara tuntas untuk mengimbangi dampak bacaan terfragmentasi di paragraf pertama.'
+            },
+            {
+                id: 'B8',
+                type: 'multiple',
+                domain: 'Informasi: Menyeleksi Informasi Pendukung',
+                passageTitle: 'Artikel: Menjaga Daya Ingat di Tengah Banjir Informasi',
+                passage: `Untuk mengimbangi arus informasi cepat tersebut, membaca teks panjang secara tuntas menjadi latihan mental yang penting. Ketika membaca satu artikel atau cerita utuh, otak dilatih menahan fokus pada satu benang merah, membandingkan klaim dengan data pendukung, serta menyusun kesimpulan sendiri. Kebiasaan ini tidak mengharuskan pembaca menjauhi teknologi, melainkan menempatkan gawai sebagai alat bantu yang dikendalikan oleh tujuan belajar yang jelas.\n\nDi lingkungan sekolah, pembiasaan membaca mendalam dapat dimulai dari kegiatan sederhana, seperti berdiskusi tentang alasan di balik sebuah simpulan atau menuliskan kembali gagasan utama dengan bahasa sendiri. Dengan cara ini, literasi tidak berhenti pada kemampuan melafalkan kata, tetapi tumbuh menjadi ketahanan berpikir kritis.`,
+                text: 'Manfaat membaca teks panjang secara tuntas yang disebutkan dalam teks adalah .... (Pilih semua yang benar)',
+                options: [
+                    'Melatih mempertahankan fokus pada satu benang merah gagasan',
+                    'Membantu membandingkan klaim dengan data pendukung serta menyimpulkan mandiri',
+                    'Mengembangkan ketahanan berpikir kritis melalui latihan menuliskan ulang gagasan',
+                    'Menjamin pembaca tidak perlu lagi memeriksa kebenaran data di sumber lain'
+                ],
+                correct: [0, 1, 2],
+                explanation: 'Ketiga opsi awal tercantum jelas pada paragraf kedua dan ketiga.'
+            },
+            {
+                id: 'B9',
+                type: 'single',
+                domain: 'Kebahasaan: Makna Istilah',
+                passageTitle: 'Artikel: Menjaga Daya Ingat di Tengah Banjir Informasi',
+                passage: `Kemudahan akses informasi memang mempercepat proses belajar, tetapi pola konsumsi yang terfragmentasi—berpindah topik setiap beberapa detik—cenderung membuat perhatian mudah terpecah.`,
+                text: 'Dalam konteks kalimat tersebut, istilah "terfragmentasi" paling tepat diartikan sebagai ....',
+                options: [
+                    'Terpecah atau terpotong-potong menjadi bagian kecil',
+                    'Tersusun rapi secara kronologis dari awal hingga akhir',
+                    'Tersembunyi di balik sandi yang sulit dibuka',
+                    'Terbatas hanya pada kalangan tertentu saja'
+                ],
+                correct: 0,
+                explanation: 'Fragmentasi berarti pemecahan menjadi bagian-bagian kecil (terpotong-potong).'
+            },
+            {
+                id: 'B10',
+                type: 'truefalse',
+                domain: 'Informasi: Sikap Penulis',
+                passageTitle: 'Artikel: Menjaga Daya Ingat di Tengah Banjir Informasi',
+                passage: `Kebiasaan ini tidak mengharuskan pembaca menjauhi teknologi, melainkan menempatkan gawai sebagai alat bantu yang dikendalikan oleh tujuan belajar yang jelas.`,
+                text: 'Benar atau Salah: "Penulis artikel menganjurkan siswa membuang atau menjauhi seluruh perangkat teknologi agar bisa membaca teks panjang."',
+                options: ['Benar', 'Salah'],
+                correct: 1,
+                explanation: 'Salah. Penulis justru menyatakan tidak mengharuskan menjauhi teknologi, melainkan mengendalikannya dengan tujuan belajar yang jelas.'
+            },
+            {
+                id: 'B11',
+                type: 'short',
+                domain: 'Kebahasaan: Kata Baku',
+                passageTitle: 'Kutipan Penyuntingan Naskah',
+                passage: `Dalam menyusun laporan kegiatan, siswa perlu memperhatikan ketepatan ejaan, struktur kalimat yang padu, serta kejelasan rujukan data agar informasi mudah dipahami pembaca.`,
+                text: 'Bentuk baku dari kata tidak baku "praktek" menurut Kamus Besar Bahasa Indonesia (KBBI) adalah ....',
+                correct: 'praktik',
+                explanation: 'Bentuk baku yang sesuai dengan KBBI adalah "praktik".'
+            },
+            {
+                id: 'B12',
+                type: 'single',
+                domain: 'Informasi: Pemahaman Teks Laporan',
+                passageTitle: 'Laporan: Pengelolaan Sampah Organik di Lingkungan Sekolah',
+                passage: `Sisa daun kering, potongan ranting, dan sisa makanan nabati dari kantin sering menumpuk di bak penampungan jika tidak dikelola sejak awal. Melalui program komposting sederhana, warga sekolah memisahkan sampah organik basah dan kering ke dalam wadah tertutup berlubang udara agar proses penguraian berlangsung tanpa bau menyengat.\n\nSetiap dua pekan, pengurus membalik tumpukan bahan kompos untuk menjaga sirkulasi oksigen dan kelembapan. Setelah sekitar enam minggu, kompos yang sudah matang berwarna cokelat kehitaman, bertekstur remah, dan tidak berbau tajam. Pupuk alami tersebut kemudian dimanfaatkan untuk menyuburkan tanaman toga serta pepohonan peneduh di halaman sekolah, sehingga mengurangi pembelian pupuk kimia.`,
+                text: 'Langkah yang dilakukan setiap dua pekan selama proses pembuatan kompos pada teks tersebut adalah ....',
+                options: [
+                    'Menyemprotkan cairan kimia agar daun cepat hancur dalam dua hari',
+                    'Membalik tumpukan bahan kompos guna menjaga sirkulasi oksigen dan kelembapan',
+                    'Membakar seluruh daun kering di area terbuka dekat ruang kelas',
+                    'Mengayak kompos dan mengemasnya untuk dijual ke luar daerah'
+                ],
+                correct: 1,
+                explanation: 'Paragraf kedua menyebutkan setiap dua pekan pengurus membalik tumpukan bahan kompos agar sirkulasi oksigen dan kelembapan terjaga.'
+            },
+            {
+                id: 'B13',
+                type: 'single',
+                domain: 'Informasi: Ciri Kompos Matang',
+                passageTitle: 'Laporan: Pengelolaan Sampah Organik di Lingkungan Sekolah',
+                passage: `Setelah sekitar enam minggu, kompos yang sudah matang berwarna cokelat kehitaman, bertekstur remah, dan tidak berbau tajam. Pupuk alami tersebut kemudian dimanfaatkan untuk menyuburkan tanaman toga serta pepohonan peneduh di halaman sekolah, sehingga mengurangi pembelian pupuk kimia.`,
+                text: 'Berdasarkan kutipan tersebut, ciri kompos yang telah matang ditunjukkan oleh ....',
+                options: [
+                    'Berwarna kuning pucat, berair, dan berbau menyengat',
+                    'Berwarna cokelat kehitaman, bertekstur remah, dan tidak berbau tajam',
+                    'Berbentuk bongkahan keras dan masih tampak utuh seperti daun segar',
+                    'Berwarna putih bersih dan bertekstur licin berminyak'
+                ],
+                correct: 1,
+                explanation: 'Teks menyebutkan kompos matang berwarna cokelat kehitaman, bertekstur remah, dan tidak berbau tajam.'
+            },
+            {
+                id: 'B14',
+                type: 'multiple',
+                domain: 'Informasi: Dampak Program',
+                passageTitle: 'Laporan: Pengelolaan Sampah Organik di Lingkungan Sekolah',
+                passage: `Sisa daun kering, potongan ranting, dan sisa makanan nabati dari kantin sering menumpuk di bak penampungan jika tidak dikelola sejak awal. Melalui program komposting sederhana, warga sekolah memisahkan sampah organik basah dan kering ke dalam wadah tertutup berlubang udara agar proses penguraian berlangsung tanpa bau menyengat. Pupuk alami tersebut kemudian dimanfaatkan untuk menyuburkan tanaman toga serta pepohonan peneduh di halaman sekolah, sehingga mengurangi pembelian pupuk kimia.`,
+                text: 'Dampak positif dari program komposting tersebut menurut teks adalah .... (Pilih semua yang benar)',
+                options: [
+                    'Membantu mengelola sisa bahan organik agar tidak menumpuk begitu saja',
+                    'Menghasilkan pupuk alami untuk tanaman toga dan pohon peneduh',
+                    'Mengurangi ketergantungan pada pembelian pupuk kimia',
+                    'Menghapus kebutuhan menyiram tanaman saat kemarau'
+                ],
+                correct: [0, 1, 2],
+                explanation: 'Ketiga dampak awal dijelaskan dalam teks; tidak ada pernyataan meniadakan penyiraman tanaman.'
+            },
+            {
+                id: 'B15',
+                type: 'single',
+                domain: 'Membaca Tabel & Teks Pendamping',
+                passageTitle: 'Rekapitulasi Kegiatan Klub Jurnalistik Siswa',
+                passage: `Klub jurnalistik sekolah menyelenggarakan pelatihan menulis feature dan wawancara selama empat pertemuan. Peserta diminta memilih satu topik lokal di sekitar tempat tinggal, melakukan observasi langsung, lalu menyusun draf sebelum disunting bersama.`,
+                svg: `<svg viewBox="0 0 380 125" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+                        <rect x="12" y="12" width="356" height="98" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+                        <line x1="12" y1="38" x2="368" y2="38" stroke="#cbd5e1"/>
+                        <text x="72" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Pertemuan</text>
+                        <text x="200" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Fokus Kegiatan</text>
+                        <text x="325" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Luaran</text>
+                        <text x="72" y="56" text-anchor="middle" font-size="10">1 - 2</text>
+                        <text x="200" y="56" text-anchor="middle" font-size="10">Observasi &amp; Wawancara</text>
+                        <text x="325" y="56" text-anchor="middle" font-size="10">Catatan Fakta</text>
+                        <text x="72" y="76" text-anchor="middle" font-size="10">3</text>
+                        <text x="200" y="76" text-anchor="middle" font-size="10">Penyusunan Draf Feature</text>
+                        <text x="325" y="76" text-anchor="middle" font-size="10">Naskah Awal</text>
+                        <text x="72" y="96" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">4</text>
+                        <text x="200" y="96" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">Penyuntingan &amp; Umpan Balik</text>
+                        <text x="325" y="96" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">Naskah Siap Terbit</text>
+                      </svg>`,
+                text: 'Apabila seorang anggota klub sudah menyelesaikan "Naskah Awal", tahap berikutnya yang akan ia ikuti adalah ....',
+                options: [
+                    'Pertemuan 1 - 2 untuk mencari catatan fakta awal',
+                    'Pertemuan 3 untuk menyusun ulang draf dari nol',
+                    'Pertemuan 4 untuk penyuntingan dan umpan balik menuju naskah siap terbit',
+                    'Langsung menerbitkan tanpa melalui penyuntingan'
+                ],
+                correct: 2,
+                explanation: 'Naskah Awal dihasilkan pada pertemuan ke-3, sehingga langkah berikutnya adalah pertemuan ke-4 (penyuntingan & umpan balik).'
+            },
+            {
+                id: 'B16',
+                type: 'truefalse',
+                domain: 'Kebahasaan: Kalimat Efektif',
+                passageTitle: 'Latihan Kalimat Efektif',
+                passage: `Kalimat yang efektif menyampaikan gagasan secara jelas, logis, hemat kata, dan sesuai kaidah bahasa sehingga tidak menimbulkan tafsir ganda.`,
+                text: 'Benar atau Salah: "Kalimat \'Para siswa-siswi sekalian dimohon untuk segera masuk ke ruang aula\' sudah termasuk kalimat efektif karena menggunakan kata sapaan lengkap."',
+                options: ['Benar', 'Salah'],
+                correct: 1,
+                explanation: 'Salah. Kalimat tersebut boros dan jamak ganda ("para siswa-siswi sekalian"). Cukup gunakan "Para siswa dimohon segera masuk ke ruang aula."'
+            },
+            {
+                id: 'B17',
+                type: 'short',
+                domain: 'Kebahasaan: Konjungsi Antarparagraf',
+                passageTitle: 'Teks Rumpang',
+                passage: `Penggunaan transportasi umum dapat mengurangi kepadatan kendaraan di jalan raya pada jam berangkat sekolah. ..., kelancaran perjalanan juga bergantung pada ketepatan jadwal dan kenyamanan halte.`,
+                text: 'Frasa penghubung antarkalimat yang tepat untuk menyatakan tambahan informasi pada titik-titik tersebut adalah .... (2 kata, misal: selain itu)',
+                correct: 'selain itu',
+                explanation: 'Frasa "Selain itu" tepat digunakan untuk menambahkan informasi pendukung pada kalimat berikutnya.'
+            },
+            {
+                id: 'B18',
+                type: 'single',
+                domain: 'Informasi: Menilai Isi Teks Ulasan',
+                passageTitle: 'Ulasan Buku: Jejak di Balik Peta Kota Lama',
+                passage: `Novel remaja setebal 210 halaman ini mengangkat kisah tiga sahabat yang menelusuri perubahan tata ruang kota kecil mereka melalui arsip foto keluarga dan wawancara warga senior. Penulis merangkai alur maju dengan bahasa yang mengalir ringan, sehingga pembaca muda mudah mengikuti latar belakang sejarah tanpa merasa digurui.\n\nKeunggulan utama buku ini terletak pada riset detail mengenai bangunan tua dan kebiasaan masyarakat setempat yang nyaris terlupakan. Setiap bab juga ditutup dengan pertanyaan reflektif singkat yang mengajak pembaca mengaitkan kisah tokoh dengan lingkungan sekitar. Meski demikian, pada bagian tengah cerita terdapat beberapa adegan percakapan yang terlalu panjang sehingga sedikit memperlambat tempo konflik.`,
+                text: 'Bagian kelemahan atau catatan kritis dalam kutipan ulasan buku tersebut terdapat pada ....',
+                options: [
+                    'Jumlah halaman novel yang terlalu sedikit untuk kategori bacaan remaja',
+                    'Penggunaan alur maju yang membuat pembaca sulit mengenali tokoh utama',
+                    'Beberapa adegan percakapan di bagian tengah yang terlalu panjang sehingga memperlambat tempo konflik',
+                    'Ketidakhadiran latar tempat yang jelas di sepanjang cerita'
+                ],
+                correct: 2,
+                explanation: 'Kalimat terakhir paragraf kedua menyatakan adegan percakapan di bagian tengah terlalu panjang dan sedikit memperlambat tempo konflik.'
+            },
+            {
+                id: 'B19',
+                type: 'single',
+                domain: 'Informasi: Keunggulan Karya',
+                passageTitle: 'Ulasan Buku: Jejak di Balik Peta Kota Lama',
+                passage: `Keunggulan utama buku ini terletak pada riset detail mengenai bangunan tua dan kebiasaan masyarakat setempat yang nyaris terlupakan. Setiap bab juga ditutup dengan pertanyaan reflektif singkat yang mengajak pembaca mengaitkan kisah tokoh dengan lingkungan sekitar.`,
+                text: 'Fungsi pertanyaan reflektif di akhir setiap bab menurut pengulas adalah ....',
+                options: [
+                    'Menguji hafalan pembaca terhadap nama seluruh tokoh pendukung',
+                    'Mengajak pembaca menghubungkan kisah dalam cerita dengan lingkungan di sekitarnya',
+                    'Menggantikan peran daftar isi di bagian awal buku',
+                    'Menunjukkan bahwa cerita fiksi tersebut merupakan laporan ilmiah'
+                ],
+                correct: 1,
+                explanation: 'Pengulas menyebutkan pertanyaan reflektif mengajak pembaca mengaitkan kisah tokoh dengan lingkungan sekitar.'
+            },
+            {
+                id: 'B20',
+                type: 'multiple',
+                domain: 'Informasi: Fakta vs Opini dalam Ulasan',
+                passageTitle: 'Ulasan Buku: Jejak di Balik Peta Kota Lama',
+                passage: `Novel remaja setebal 210 halaman ini mengangkat kisah tiga sahabat yang menelusuri perubahan tata ruang kota kecil mereka melalui arsip foto keluarga dan wawancara warga senior. Penulis merangkai alur maju dengan bahasa yang mengalir ringan, sehingga pembaca muda mudah mengikuti latar belakang sejarah tanpa merasa digurui.`,
+                text: 'Manakah kalimat yang mengandung unsur PENILAIAN/OPINI pengulas? (Pilih lebih dari satu)',
+                options: [
+                    'Novel remaja tersebut memiliki ketebalan 210 halaman.',
+                    'Penulis merangkai alur maju dengan bahasa yang mengalir ringan.',
+                    'Pembaca muda menjadi mudah mengikuti latar belakang sejarah tanpa merasa digurui.',
+                    'Cerita melibatkan tiga tokoh sahabat.'
+                ],
+                correct: [1, 2],
+                explanation: 'Penilaian tentang "bahasa yang mengalir ringan" dan "mudah mengikuti tanpa merasa digurui" merupakan tafsiran/opini pengulas.'
+            },
+            {
+                id: 'B21',
+                type: 'single',
+                domain: 'Informasi: Perbandingan Dua Teks',
+                passageTitle: 'Teks A & Teks B: Menanam Pohon di Area Sekolah',
+                passage: `Teks A:\nPenanaman pohon perindang di halaman sekolah sebaiknya memilih jenis tanaman lokal yang akarnya tidak merusak pondasi bangunan maupun saluran air. Pohon yang tepat akan memberi keteduhan alami sekaligus menjadi habitat burung kecil.\n\nTeks B:\nSelain menanam pohon baru, perawatan rutin seperti penyiraman pada musim kemarau dan pemangkasan dahan kering sangat menentukan keberhasilan penghijauan. Banyak bibit tanaman mati bukan karena tidak ditanam, melainkan karena kurang dirawat setelah penanaman.`,
+                text: 'Perbedaan fokus utama antara Teks A dan Teks B adalah ....',
+                options: [
+                    'Teks A fokus pada pemilihan jenis pohon yang sesuai, sedangkan Teks B fokus pada perawatan lanjutan setelah menanam',
+                    'Teks A menolak penanaman pohon, sedangkan Teks B mewajibkan penebangan pohon tua',
+                    'Teks A membahas musim hujan, sedangkan Teks B membahas musim salju',
+                    'Kedua teks membahas hal yang sama persis tanpa perbedaan sudut pandang'
+                ],
+                correct: 0,
+                explanation: 'Teks A menekankan pemilihan jenis tanaman lokal yang aman bagi bangunan/saluran, sedangkan Teks B menekankan perawatan rutin setelah penanaman.'
+            },
+            {
+                id: 'B22',
+                type: 'single',
+                domain: 'Kebahasaan: Majas & Gaya Bahasa',
+                passageTitle: 'Kutipan Sastra',
+                passage: `Senja perlahan meredupkan warna langit, sementara bayangan pepohonan memanjang seperti jemari yang meraih sisa cahaya matahari.`,
+                text: 'Majas yang dominan pada bagian "bayangan pepohonan memanjang seperti jemari yang meraih sisa cahaya matahari" adalah ....',
+                options: ['Simile (perbandingan langsung dengan kata "seperti")', 'Ironi', 'Paradoks', 'Litotes'],
+                correct: 0,
+                explanation: 'Terdapat perbandingan eksplisit menggunakan kata "seperti" (simile) yang dipadukan dengan kesan gerak.'
+            },
+            {
+                id: 'B23',
+                type: 'truefalse',
+                domain: 'Kebahasaan: Tanda Baca & Ejaan',
+                passageTitle: 'Kaidah Penulisan',
+                passage: `Dalam penulisan kalimat langsung, tanda petik ganda ("...") mengapit petikan langsung dari pembicaraan, dan tanda baca akhir kalimat diletakkan di dalam tanda petik jika bagian tersebut merupakan satu kalimat utuh.`,
+                text: 'Benar atau Salah: "Penulisan \'Besok pagi kita mulai kerja bakti,\' kata ketua kelas, sudah menggunakan tanda baca petik dan koma yang tepat."',
+                options: ['Benar', 'Salah'],
+                correct: 0,
+                explanation: 'Benar. Petikan langsung diikuti tanda koma di dalam tanda petik sebelum ujaran pengiring "kata ketua kelas".'
+            },
+            {
+                id: 'B24',
+                type: 'short',
+                domain: 'Kebahasaan: Sinonim',
+                passageTitle: 'Teks Singkat',
+                passage: `Guru memberikan apresiasi atas ketekunan siswa dalam menyusun portofolio bacaan selama satu semester.`,
+                text: 'Kata "apresiasi" pada kalimat tersebut paling dekat maknanya dengan kata .... (1 kata)',
+                correct: 'penghargaan',
+                explanation: 'Dalam konteks tersebut, apresiasi berarti penghargaan atau penilaian positif atas suatu karya/usaha.'
+            },
+            {
+                id: 'B25',
+                type: 'single',
+                domain: 'Informasi: Tujuan Pidato Persuasif',
+                passageTitle: 'Cuplikan Pidato: Budaya Tertib Berliterasi di Era Digital',
+                passage: `Hadirin yang saya hormati, kita hidup di masa ketika informasi begitu mudah diakses, tetapi juga mudah terdistorsi. Jika kita terbiasa membagikan informasi tanpa mengecek kebenarannya, kita justru ikut memperkeruh suasana. Mari kita jadikan kebiasaan membaca secara teliti, memverifikasi sumber, dan menyampaikan pendapat dengan santun sebagai identitas pelajar yang bertanggung jawab.`,
+                text: 'Ajakan utama pembicara dalam cuplikan pidato tersebut adalah ....',
+                options: [
+                    'Menghindari seluruh bentuk komunikasi daring agar tidak salah paham',
+                    'Membiasakan membaca teliti, mengecek kebenarannya sumber, dan berpendapat santun',
+                    'Mengutamakan kecepatan menyebarkan kabar daripada memeriksa isinya',
+                    'Membatasi kegiatan membaca hanya pada buku cetak lama'
+                ],
+                correct: 1,
+                explanation: 'Kalimat terakhir secara langsung mengajak untuk membaca teliti, memverifikasi sumber, dan menyampaikan pendapat secara santun.'
+            },
+            {
+                id: 'B26',
+                type: 'single',
+                domain: 'Informasi: Teks Eksplanasi Proses',
+                passageTitle: 'Teks Eksplanasi: Terjadinya Embun Pagi',
+                passage: `Pada malam hari yang cerah dan berangin tenang, permukaan tanah serta dedaunan melepaskan panas ke udara lebih cepat sehingga suhunya turun. Ketika udara lembap di dekat permukaan menyentuh benda yang lebih dingin tersebut, uap air di udara mengalami pendinginan hingga mencapai titik embun dan berubah wujud menjadi butiran air kecil yang menempel pada daun atau rumput.`,
+                text: 'Proses perubahan wujud yang dijelaskan pada akhir kutipan tersebut adalah ....',
+                options: [
+                    'Zat cair membeku menjadi es akibat suhu di bawah nol derajat',
+                    'Uap air mengembun menjadi butiran air kecil saat bersentuhan dengan permukaan yang lebih dingin',
+                    'Zat padat menyublim menjadi gas secara langsung',
+                    'Air mendidih dan menguap karena pemanasan matahari siang'
+                ],
+                correct: 1,
+                explanation: 'Teks menjelaskan uap air di udara mendingin saat menyentuh permukaan dingin dan berubah menjadi butiran air kecil (pengembunan).'
+            },
+            {
+                id: 'B27',
+                type: 'multiple',
+                domain: 'Informasi: Kausalitas Teks Eksplanasi',
+                passageTitle: 'Teks Eksplanasi: Terjadinya Embun Pagi',
+                passage: `Pada malam hari yang cerah dan berangin tenang, permukaan tanah serta dedaunan melepaskan panas ke udara lebih cepat sehingga suhunya turun. Ketika udara lembap di dekat permukaan menyentuh benda yang lebih dingin tersebut, uap air di udara mengalami pendinginan hingga mencapai titik embun dan berubah wujud menjadi butiran air kecil yang menempel pada daun atau rumput.`,
+                text: 'Berdasarkan teks eksplanasi tersebut, kondisi yang mendukung terbentuknya embun pagi meliputi .... (Pilih lebih dari satu)',
+                options: [
+                    'Malam hari yang cerah dan berangin tenang',
+                    'Penurunan suhu pada permukaan tanah atau dedaunan akibat pelepasan panas',
+                    'Keberadaan udara lembap di dekat permukaan yang mendingin hingga titik embun',
+                    'Hujan deras sepanjang malam yang menggenangi permukaan daun'
+                ],
+                correct: [0, 1, 2],
+                explanation: 'Ketiga kondisi tersebut dijelaskan secara eksplisit dalam teks sebagai bagian dari proses terbentuknya embun.'
+            },
+            {
+                id: 'B28',
+                type: 'single',
+                domain: 'Kebahasaan: Imbuhan & Makna Kata',
+                passageTitle: 'Teks Singkat',
+                passage: `Tim perpustakaan melakukan pembaruan katalog digital agar siswa lebih mudah menelusuri ketersediaan buku berdasarkan judul, penulis, maupun topik.`,
+                text: 'Makna imbuhan peN-...-an pada kata "pembaruan" dalam kalimat tersebut menyatakan ....',
+                options: [
+                    'Alat yang dipakai untuk memperbarui data',
+                    'Proses, cara, atau perbuatan menjadikan baru / mutakhir',
+                    'Tempat menyimpan berbagai buku lama',
+                    'Orang yang bertugas menyusun rak buku'
+                ],
+                correct: 1,
+                explanation: 'Konfiks peN-...-an pada kata "pembaruan" menyatakan proses atau tindakan menjadikan sesuatu baru/terkini.'
+            },
+            {
+                id: 'B29',
+                type: 'single',
+                domain: 'Informasi: Menyimpulkan Gagasan Menyeluruh',
+                passageTitle: 'Teks Penutup Literasi',
+                passage: `Kemampuan literasi bukan sekadar kecakapan membaca baris demi baris, melainkan kesiapan seseorang memahami maksud, menilai keandalan informasi, dan mengolahnya menjadi tindakan yang bermanfaat. Semakin sering seseorang berlatih menghadapi teks yang beragam—baik narasi, laporan, maupun argumen—semakin lentur pula kemampuannya menangkap inti persoalan secara tepat.`,
+                text: 'Simpulan yang paling tepat mewakili isi paragraf tersebut adalah ....',
+                options: [
+                    'Literasi hanya dibutuhkan saat menghadapi ujian tertulis di sekolah',
+                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan mengolah informasi secara bermanfaat',
+                    'Teks narasi jauh lebih penting dipelajari daripada teks laporan dan argumen',
+                    'Membaca baris demi baris sudah cukup tanpa perlu menilai keandalan informasi'
+                ],
+                correct: 1,
+                explanation: 'Paragraf menyimpulkan bahwa latihan dengan beragam teks menguatkan kemampuan menangkap inti persoalan dan mengolah informasi secara bermanfaat.'
+            },
+            {
+                id: 'B30',
+                type: 'short',
+                domain: 'Informasi: Istilah Kesastraan / Literasi',
+                passageTitle: 'Teks Singkat',
+                passage: `Pesan moral atau pelajaran hidup yang ingin disampaikan pengarang kepada pembaca melalui peristiwa dan tokoh dalam cerita disebut amanat.`,
+                text: 'Istilah untuk gagasan pokok atau pokok pikiran yang mendasari keseluruhan isi sebuah cerita atau karangan disebut .... (1 kata)',
+                correct: 'tema',
+                explanation: 'Gagasan pokok yang mendasari keseluruhan cerita atau karangan disebut tema.'
+            }
+        ];
+
+        const characterQuestions = [
+            { id: 'K1', dimension: 'Beriman, Bertakwa & Berakhlak Mulia', text: 'Saya membiasakan bersikap jujur saat mengerjakan tugas maupun ujian meskipun tidak sedang diawasi secara langsung.' },
+            { id: 'K2', dimension: 'Bernalar Kritis', text: 'Sebelum meyakini atau membagikan informasi yang baru saya baca, saya berusaha memeriksa kebenaran dan konteks sumbernya.' },
+            { id: 'K3', dimension: 'Mandiri', text: 'Saya berusaha menyelesaikan tugas belajar sesuai jadwal dan mengatur waktu secara bertanggung jawab.' },
+            { id: 'K4', dimension: 'Bergotong Royong', text: 'Saya bersedia membantu teman sekelompok yang mengalami kesulitan memahami bagian tugas bersama.' },
+            { id: 'K5', dimension: 'Berkebinekaan Global', text: 'Saya menghargai perbedaan pendapat, latar belakang, dan kebiasaan teman di lingkungan sekolah maupun masyarakat.' },
+            { id: 'K6', dimension: 'Kreatif', text: 'Saya mencoba mencari cara atau sudut pandang baru yang bermanfaat saat menyelesaikan masalah atau proyek belajar.' },
+            { id: 'K7', dimension: 'Beriman, Bertakwa & Berakhlak Mulia', text: 'Saya menjaga tutur kata agar tetap santun dan tidak merendahkan orang lain, baik secara langsung maupun di ruang digital.' },
+            { id: 'K8', dimension: 'Bernalar Kritis', text: 'Saya terbiasa mencari alasan atau bukti pendukung sebelum menerima suatu kesimpulan.' },
+            { id: 'K9', dimension: 'Mandiri', text: 'Ketika mengalami kekeliruan pada latihan soal, saya mempelajari pembahasannya untuk memperbaiki pemahaman.' },
+            { id: 'K10', dimension: 'Bergotong Royong', text: 'Saya ikut menjaga kebersihan dan kerapian ruang kelas serta lingkungan sekitar tanpa menunggu diperintah.' },
+            { id: 'K11', dimension: 'Berkebinekaan Global', text: 'Saya terbuka untuk mengenal budaya daerah dan tradisi yang beragam dengan sikap saling menghormati.' },
+            { id: 'K12', dimension: 'Kreatif', text: 'Saya berani menuangkan ide gagasan secara tertulis atau lisan dalam kegiatan diskusi maupun karya.' },
+            { id: 'K13', dimension: 'Mandiri', text: 'Saya tetap fokus pada tugas yang sedang dikerjakan dan tidak mudah teralihkan oleh hal-hal yang mengganggu.' },
+            { id: 'K14', dimension: 'Bergotong Royong', text: 'Dalam kerja kelompok, saya mendengarkan masukan anggota lain dan menerima keputusan bersama secara lapang dada.' },
+            { id: 'K15', dimension: 'Beriman, Bertakwa & Berakhlak Mulia', text: 'Saya bertanggung jawab atas tindakan yang saya lakukan dan bersedia mengakui kesalahan apabila keliru.' }
+        ];
+
+        // ==================== 2. STATE APLIKASI ====================
+        const state = {
+            student: { name: '', nisn: '', className: '' },
+            isExamActive: false,
+            isLockedByViolation: false,
+            isAlarmMuted: false,
+            violations: 0,
+            maxViolations: 3,
+            proctorPin: '4530',
+            currentStage: 1,
+            currentQIndex: 0,
+            timeRemaining: 600,
+            timerInterval: null,
+            wakeLock: null,
+            fontSize: 'base',
+            answers: { 1: {}, 2: {}, 3: {} },
+            doubts: { 1: {}, 2: {}, 3: {} }
+        };
+
+        const stageConfig = {
+            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, questions: stage1Questions, badgeClass: 'bg-emerald-100 text-emerald-800' },
+            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, questions: stage2Questions, badgeClass: 'bg-blue-100 text-blue-800' },
+            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, questions: characterQuestions, badgeClass: 'bg-purple-100 text-purple-800' }
+        };
+
+        // ==================== 3. AUDIO ALARM & WAKE LOCK ====================
+        function toggleAlarmMute() {
+            state.isAlarmMuted = !state.isAlarmMuted;
+            const iconEl = document.getElementById('muteAlarmIcon');
+            const textEl = document.getElementById('muteAlarmText');
+            if (state.isAlarmMuted) {
+                iconEl.textContent = '🔇';
+                textEl.textContent = 'Suara Bisukan';
+            } else {
+                iconEl.textContent = '🔊';
+                textEl.textContent = 'Suara Aktif';
+            }
+        }
+
+        function playWarningSiren() {
+            if (state.isAlarmMuted) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(680, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(980, ctx.currentTime + 0.25);
+                osc.frequency.linearRampToValueAtTime(680, ctx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.55);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.55);
+            } catch (e) {}
+        }
+
+        async function requestScreenWakeLock() {
+            try {
+                if ('wakeLock' in navigator && !state.wakeLock) {
+                    state.wakeLock = await navigator.wakeLock.request('screen');
+                    state.wakeLock.addEventListener('release', () => {
+                        state.wakeLock = null;
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function releaseScreenWakeLock() {
+            try {
+                if (state.wakeLock) {
+                    await state.wakeLock.release();
+                    state.wakeLock = null;
+                }
+            } catch (e) {}
+        }
+
+        // ==================== 4. LAYAR PENUH & BLOKIR NAVIGASI HINGGA SELESAI ====================
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            if (typeof elem.requestFullscreen === 'function') {
+                elem.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
+                    elem.requestFullscreen().catch(() => {});
+                });
+            } else if (typeof elem.webkitRequestFullscreen === 'function') {
+                elem.webkitRequestFullscreen();
+            } else if (typeof elem.msRequestFullscreen === 'function') {
+                elem.msRequestFullscreen();
+            }
+            requestScreenWakeLock();
+        }
+
+        function enableKioskLock() {
+            document.body.classList.add('exam-kiosk-active');
+            try {
+                history.pushState({ examLocked: true }, '', location.href);
+            } catch (e) {}
+        }
+
+        function disableKioskLock() {
+            document.body.classList.remove('exam-kiosk-active');
+            releaseScreenWakeLock();
+        }
+
+        function manualLockOrRestoreFullscreen() {
+            if (!document.fullscreenElement) {
+                enterFullscreen();
+                return;
+            }
+            showCustomDialog(
+                'Layar Penuh Aktif',
+                'Halaman sedang dibuka dalam mode layar penuh tanpa navigasi hingga ujian selesai.',
+                null,
+                false
+            );
+        }
+
+        function setElementHidden(elementId, isHidden) {
+            const el = document.getElementById(elementId);
+            if (el) el.classList.toggle('hidden', isHidden);
+        }
+
+        function updateViolationBadge() {
+            const badge = document.getElementById('sidebarViolationBadge');
+            if (!badge) return;
+            if (state.violations > 0) {
+                badge.textContent = `${state.violations} / ${state.maxViolations}`;
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
+            } else {
+                badge.textContent = `0 / ${state.maxViolations}`;
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            }
+        }
+
+        function triggerSecurityViolation(reasonText) {
+            if (!state.isExamActive) return;
+            state.violations += 1;
+            playWarningSiren();
+            updateViolationBadge();
+
+            const reasonEl = document.getElementById('violationReason');
+            if (reasonEl) reasonEl.textContent = reasonText;
+
+            const counterEl = document.getElementById('violationCounterText');
+            if (counterEl) counterEl.textContent = `Pelanggaran ke-${state.violations} dari Maksimal ${state.maxViolations}`;
+
+            setElementHidden('securityModal', false);
+
+            const isOverLimit = state.violations > state.maxViolations;
+            state.isLockedByViolation = isOverLimit;
+            setElementHidden('resumeExamBox', isOverLimit);
+            setElementHidden('proctorUnlockBox', !isOverLimit);
+        }
+
+        function resumeExamFullscreen() {
+            if (state.isLockedByViolation) return;
+            enterFullscreen();
+            setElementHidden('securityModal', true);
+        }
+
+        function unlockWithProctorToken() {
+            const tokenInput = document.getElementById('proctorTokenInput');
+            if (!tokenInput) return;
+            const enteredToken = tokenInput.value.trim().toUpperCase();
+            const validPin = typeof state.proctorPin === 'string' ? state.proctorPin.trim().toUpperCase() : '';
+            const defaultToken = 'SMP453';
+
+            if (enteredToken === defaultToken || (validPin && enteredToken === validPin)) {
+                state.isLockedByViolation = false;
+                state.violations = 0;
+                tokenInput.value = '';
+                updateViolationBadge();
+                setElementHidden('proctorUnlockBox', true);
+                setElementHidden('resumeExamBox', false);
+                setElementHidden('securityModal', true);
+                enterFullscreen();
+            } else {
+                const errEl = document.getElementById('proctorErrorMsg');
+                if (errEl) errEl.classList.remove('hidden');
+            }
+        }
+
+        // Blokir tombol Back / Forward browser selama ujian berlangsung
+        window.addEventListener('popstate', () => {
+            if (!state.isExamActive) return;
+            try {
+                history.pushState({ examLocked: true }, '', location.href);
+            } catch (e) {}
+            triggerSecurityViolation('Navigasi halaman (Back/Forward) diblokir! Tetap di layar penuh hingga ujian selesai.');
+        });
+
+        // Peringatan saat mencoba menutup atau me-refresh halaman selama ujian aktif
+        window.addEventListener('beforeunload', (e) => {
+            if (!state.isExamActive) return;
+            e.preventDefault();
+            e.returnValue = '';
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.isExamActive) {
+                triggerSecurityViolation('Anda terdeteksi meninggalkan halaman ujian (berpindah tab / membuka aplikasi atau jendela lain)!');
+            } else if (!document.hidden && state.isExamActive) {
+                requestScreenWakeLock();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.isExamActive && document.getElementById('securityModal').classList.contains('hidden')) {
+                triggerSecurityViolation('Fokus layar penuh hilang! Dilarang membuka tab pencarian, percakapan, atau jendela lain.');
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && state.isExamActive) {
+                triggerSecurityViolation('Mode Layar Penuh ditutup! Ujian tetap terkunci sampai selesai dikerjakan.');
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            if (state.isExamActive) e.preventDefault();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!state.isExamActive) return;
+            const forbiddenKeys = ['F12', 'PrintScreen', 'F11'];
+            if (forbiddenKeys.includes(e.key)) {
+                e.preventDefault();
+                triggerSecurityViolation(`Tombol sistem (${e.key}) diblokir hingga ujian selesai!`);
+                return;
+            }
+            if (e.ctrlKey || e.metaKey || e.altKey) {
+                const key = e.key.toLowerCase();
+                if (['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w', 'tab', 'i', 'j', 'l', 'k', 'f', 'r'].includes(key)) {
+                    e.preventDefault();
+                    triggerSecurityViolation('Pintasan navigasi, tab, atau pencarian diblokir selama ujian berlangsung!');
+                }
+            }
+        });
+
+        // ==================== 5. LOGIN, TIMER & MANAJEMEN TAHAPAN ====================
+        function handleStartExam(e) {
+            e.preventDefault();
+            const name = document.getElementById('inputName').value.trim();
+            const nisn = document.getElementById('inputNisn').value.trim();
+            const className = document.getElementById('inputClass').value;
+            const token = document.getElementById('inputToken').value.trim().toUpperCase();
+
+            if (token !== 'TKA2026') {
+                document.getElementById('loginTokenError').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('loginTokenError').classList.add('hidden');
+            state.student = { name, nisn, className };
+
+            document.getElementById('headerStudentName').textContent = name;
+            document.getElementById('headerStudentClass').textContent = `Kelas ${className} • NISN: ${nisn}`;
+            document.getElementById('headerStudentBadge').classList.remove('hidden');
+            document.getElementById('lockScreenBtn').classList.remove('hidden');
+
+            state.isExamActive = true;
+            enableKioskLock();
+            enterFullscreen();
+
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+
+            startStage(1);
+        }
+
+        function startStage(stageNum) {
+            state.currentStage = stageNum;
+            state.currentQIndex = 0;
+            const cfg = stageConfig[stageNum];
+            state.timeRemaining = cfg.duration;
+
+            const stageBadge = document.getElementById('stageBadge');
+            stageBadge.textContent = cfg.title;
+            stageBadge.className = `px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${cfg.badgeClass}`;
+            document.getElementById('totalQNumDisplay').textContent = cfg.questions.length;
+
+            clearInterval(state.timerInterval);
+            updateTimerUI();
+            state.timerInterval = setInterval(() => {
+                if (state.isLockedByViolation) return;
+                state.timeRemaining--;
+                updateTimerUI();
+
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    proceedToNextStageOrFinish(true);
+                }
+            }, 1000);
+
+            renderQuestion();
+            renderSidebarGrid();
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(state.timeRemaining / 60);
+            const secs = state.timeRemaining % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const timerEl = document.getElementById('timerDisplay');
+            const containerEl = document.getElementById('timerContainer');
+
+            timerEl.textContent = formatted;
+            if (state.timeRemaining < 120) {
+                timerEl.classList.remove('text-yellow-400');
+                timerEl.classList.add('text-red-400', 'animate-pulse');
+                containerEl.classList.replace('border-blue-500', 'border-red-500');
+            } else {
+                timerEl.classList.add('text-yellow-400');
+                timerEl.classList.remove('text-red-400', 'animate-pulse');
+                containerEl.classList.replace('border-red-500', 'border-blue-500');
+            }
+        }
+
+        function fastForwardStage() {
+            showCustomDialog(
+                'Mode Uji Cepat Pengawas',
+                `Selesaikan segera ${stageConfig[state.currentStage].title} dan lanjutkan ke tahap berikutnya?`,
+                () => proceedToNextStageOrFinish(false),
+                true
+            );
+        }
+
+        // ==================== 6. RENDER SOAL TEKS PANJANG ====================
+        function escapeHtmlAttr(str) {
+            return String(str).replace(/"/g, '&quot;');
+        }
+
+        function renderOptionsHtml(q, savedAns) {
+            if (q.type === 'single' || q.type === 'truefalse') {
+                const letters = ['A', 'B', 'C', 'D'];
+                return `<div class="space-y-2.5">` + q.options.map((opt, idx) => {
+                    const checked = savedAns === idx;
+                    return `
+                        <div onclick="selectSingleAnswer(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
+                            <span class="w-7 h-7 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 ${checked ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 border border-slate-300'}">
+                                ${q.type === 'truefalse' ? (idx === 0 ? 'B' : 'S') : letters[idx]}
+                            </span>
+                            <span class="font-medium text-slate-800">${opt}</span>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            }
+
+            if (q.type === 'multiple') {
+                const currentArr = Array.isArray(savedAns) ? savedAns : [];
+                return `<div class="space-y-2.5">` + q.options.map((opt, idx) => {
+                    const checked = currentArr.includes(idx);
+                    return `
+                        <div onclick="toggleMultipleAnswer(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
+                            <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5 border-2 text-xs font-extrabold ${checked ? 'bg-blue-700 border-blue-700 text-white' : 'border-slate-400 bg-white'}">
+                                ${checked ? '✓' : ''}
+                            </span>
+                            <span class="font-medium text-slate-800">${opt}</span>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            }
+
+            const val = savedAns || '';
+            return `
+                <div class="max-w-md">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Ketik Jawaban Singkat Anda:</label>
+                    <input type="text" value="${escapeHtmlAttr(val)}" oninput="handleShortAnswer(this.value)" placeholder="Tulis jawaban di sini..." class="w-full px-4 py-3 rounded-xl border-2 border-blue-300 focus:border-blue-600 outline-none font-bold text-slate-900 bg-blue-50/30">
+                </div>
+            `;
+        }
+
+        function renderQuestion() {
+            const cfg = stageConfig[state.currentStage];
+            const q = cfg.questions[state.currentQIndex];
+            const savedAns = state.answers[state.currentStage][state.currentQIndex];
+            const isDoubt = !!state.doubts[state.currentStage][state.currentQIndex];
+
+            document.getElementById('currentQNumDisplay').textContent = state.currentQIndex + 1;
+            document.getElementById('doubtCheckbox').checked = isDoubt;
+
+            const container = document.getElementById('questionBodyContainer');
+            const fontClasses = { sm: 'text-sm', base: 'text-base', lg: 'text-lg' };
+            container.className = `p-5 sm:p-7 flex-1 leading-relaxed space-y-5 ${fontClasses[state.fontSize]}`;
+
+            if (state.currentStage === 3) {
+                document.getElementById('questionTypeBadge').textContent = 'Survei Karakter (Skala Sikap)';
+                document.getElementById('questionDomainBadge').textContent = `Dimensi: ${q.dimension}`;
+
+                const scales = [
+                    { val: 4, label: 'Sangat Sesuai', desc: 'Selalu sesuai dengan sikap dan kebiasaan saya' },
+                    { val: 3, label: 'Sesuai', desc: 'Sering sesuai dengan sikap saya sehari-hari' },
+                    { val: 2, label: 'Kurang Sesuai', desc: 'Jarang sesuai dengan sikap saya' },
+                    { val: 1, label: 'Tidak Sesuai', desc: 'Tidak sesuai dengan sikap saya' }
+                ];
+
+                container.innerHTML = `
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-4 sm:p-5 text-slate-800 font-medium">
+                        <p class="text-xs font-bold text-purple-700 uppercase mb-1">Pernyataan Karakter #${state.currentQIndex + 1} (${q.id})</p>
+                        <p class="whitespace-pre-line">"${q.text}"</p>
+                    </div>
+                    <div class="space-y-3 pt-2">
+                        ${scales.map(s => {
+                            const checked = savedAns === s.val;
+                            return `
+                                <label onclick="selectSingleAnswer(${s.val})" class="flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-purple-600 bg-purple-50 shadow-sm' : 'border-slate-200 hover:border-purple-300 hover:bg-slate-50'}">
+                                    <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${checked ? 'border-purple-600 bg-purple-600' : 'border-slate-400'}">
+                                        ${checked ? '<span class="w-2.5 h-2.5 rounded-full bg-white"></span>' : ''}
+                                    </span>
+                                    <div>
+                                        <p class="font-bold text-slate-900">${s.label}</p>
+                                        <p class="text-xs text-slate-500">${s.desc}</p>
+                                    </div>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                const typeLabels = {
+                    single: 'Pilihan Ganda (Pilih 1 Jawaban)',
+                    multiple: 'Pilihan Ganda Kompleks (Pilih >1 Jawaban Benar)',
+                    truefalse: 'Pernyataan Benar / Salah',
+                    short: 'Isian Singkat'
+                };
+                document.getElementById('questionTypeBadge').textContent = typeLabels[q.type];
+                document.getElementById('questionDomainBadge').textContent = q.domain;
+
+                const hasLongPassage = Boolean(q.passage && q.passage.length > 160);
+                const visualHtml = q.svg ? `<div class="my-3">${q.svg}</div>` : '';
+
+                if (hasLongPassage) {
+                    container.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                            <div class="md:col-span-6 bg-amber-50/50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 passage-box shadow-inner">
+                                <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-amber-200">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Teks Bacaan</span>
+                                    <span class="text-[10px] font-semibold text-amber-700">Gulir ke bawah untuk membaca penuh</span>
+                                </div>
+                                ${q.passageTitle ? `<h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-2.5">${q.passageTitle}</h4>` : ''}
+                                <div class="text-slate-800 whitespace-pre-line leading-relaxed">${q.passage}</div>
+                                ${visualHtml}
+                            </div>
+                            <div class="md:col-span-6 space-y-4">
+                                <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
+                                ${renderOptionsHtml(q, savedAns)}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        ${q.passage ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 whitespace-pre-line">${q.passageTitle ? `<p class="font-bold text-slate-900 mb-1.5">${q.passageTitle}</p>` : ''}${q.passage}</div>` : ''}
+                        ${visualHtml}
+                        <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
+                        ${renderOptionsHtml(q, savedAns)}
+                    `;
+                }
+            }
+
+            document.getElementById('prevBtn').disabled = state.currentQIndex === 0;
+            const isLast = state.currentQIndex === cfg.questions.length - 1;
+            if (isLast) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('finishStageBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('finishStageBtn').classList.add('hidden');
+            }
+
+            renderSidebarGrid();
+        }
+
+        function selectSingleAnswer(val) {
+            state.answers[state.currentStage][state.currentQIndex] = val;
+            renderQuestion();
+        }
+
+        function toggleMultipleAnswer(idx) {
+            let arr = state.answers[state.currentStage][state.currentQIndex];
+            if (!Array.isArray(arr)) arr = [];
+            if (arr.includes(idx)) {
+                arr = arr.filter(i => i !== idx);
+            } else {
+                arr.push(idx);
+            }
+            if (arr.length === 0) {
+                delete state.answers[state.currentStage][state.currentQIndex];
+            } else {
+                state.answers[state.currentStage][state.currentQIndex] = arr.sort();
+            }
+            renderQuestion();
+        }
+
+        function handleShortAnswer(val) {
+            const trimmed = val.trim();
+            if (trimmed === '') {
+                delete state.answers[state.currentStage][state.currentQIndex];
+            } else {
+                state.answers[state.currentStage][state.currentQIndex] = trimmed;
+            }
+            renderSidebarGrid();
+        }
+
+        function toggleDoubt() {
+            const current = !!state.doubts[state.currentStage][state.currentQIndex];
+            state.doubts[state.currentStage][state.currentQIndex] = !current;
+            renderQuestion();
+        }
+
+        function navigateQuestion(step) {
+            const total = stageConfig[state.currentStage].questions.length;
+            const nextIdx = state.currentQIndex + step;
+            if (nextIdx >= 0 && nextIdx < total) {
+                state.currentQIndex = nextIdx;
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            state.currentQIndex = idx;
+            renderQuestion();
+            if (window.innerWidth < 1024) {
+                toggleSidebarMobile(false);
+            }
+        }
+
+        function renderSidebarGrid() {
+            const grid = document.getElementById('questionGrid');
+            const total = stageConfig[state.currentStage].questions.length;
+            let html = '';
+
+            for (let i = 0; i < total; i++) {
+                const isCurrent = i === state.currentQIndex;
+                const isDoubt = !!state.doubts[state.currentStage][i];
+                const ans = state.answers[state.currentStage][i];
+                const isAnswered = ans !== undefined && ans !== '' && (!Array.isArray(ans) || ans.length > 0);
+
+                let btnClass = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+                if (isCurrent) {
+                    btnClass = 'bg-blue-700 text-white border-blue-800 ring-2 ring-blue-300';
+                } else if (isDoubt) {
+                    btnClass = 'bg-amber-400 text-slate-950 border-amber-500';
+                } else if (isAnswered) {
+                    btnClass = 'bg-emerald-600 text-white border-emerald-700';
+                }
+
+                html += `
+                    <button onclick="jumpToQuestion(${i})" class="h-10 rounded-xl border font-extrabold text-xs transition flex items-center justify-center ${btnClass}">
+                        ${i + 1}
+                    </button>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function toggleSidebarMobile(forceState) {
+            const sb = document.getElementById('questionSidebar');
+            if (typeof forceState === 'boolean') {
+                sb.classList.toggle('hidden', !forceState);
+            } else {
+                sb.classList.toggle('hidden');
+            }
+            if (!sb.classList.contains('hidden')) {
+                sb.classList.add('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
+            } else {
+                sb.classList.remove('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
+            }
+        }
+
+        function setFontSize(size) {
+            state.fontSize = size;
+            ['sm', 'base', 'lg'].forEach(s => {
+                const btn = document.getElementById(`fontBtn-${s}`);
+                if (s === size) {
+                    btn.classList.add('bg-white', 'shadow-sm', 'text-blue-700');
+                } else {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'text-blue-700');
+                }
+            });
+            renderQuestion();
+        }
+
+        // ==================== 7. KONFIRMASI, RESET & HASIL ====================
+        function showCustomDialog(title, message, onConfirm, showCancel = true) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            const cancelBtn = document.getElementById('dialogCancelBtn');
+            const confirmBtn = document.getElementById('dialogConfirmBtn');
+
+            cancelBtn.classList.toggle('hidden', !showCancel);
+            confirmBtn.onclick = () => {
+                closeCustomDialog();
+                if (onConfirm) onConfirm();
+            };
+            document.getElementById('customDialog').classList.remove('hidden');
+        }
+
+        function closeCustomDialog() {
+            document.getElementById('customDialog').classList.add('hidden');
+        }
+
+        function openResetPinModal() {
+            document.getElementById('resetPinInput').value = '';
+            document.getElementById('resetPinError').classList.add('hidden');
+            document.getElementById('resetPinModal').classList.remove('hidden');
+        }
+
+        function closeResetPinModal() {
+            document.getElementById('resetPinModal').classList.add('hidden');
+        }
+
+        function confirmResetWithPin() {
+            const pin = document.getElementById('resetPinInput').value.trim();
+            if (pin === state.proctorPin || pin.toUpperCase() === 'SMP453') {
+                closeResetPinModal();
+                location.reload();
+            } else {
+                document.getElementById('resetPinError').classList.remove('hidden');
+            }
+        }
+
+        function getSurveyPredicate(percentage) {
+            if (percentage <= 50) return 'Belum Memenuhi Standar';
+            if (percentage <= 75) return 'Cukup / Memenuhi Batas Minimum';
+            if (percentage <= 90) return 'Baik / Di Atas Rata-Rata';
+            return 'Sangat Memuaskan / Istimewa';
+        }
+
+        function confirmFinishStage() {
+            const total = stageConfig[state.currentStage].questions.length;
+            let answeredCount = 0;
+            for (let i = 0; i < total; i++) {
+                const ans = state.answers[state.currentStage][i];
+                if (ans !== undefined && ans !== '' && (!Array.isArray(ans) || ans.length > 0)) {
+                    answeredCount++;
+                }
+            }
+
+            const nextStageName = state.currentStage < 3
+                ? stageConfig[state.currentStage + 1].title
+                : 'Halaman Hasil & Rekapitulasi Akhir';
+
+            showCustomDialog(
+                'Konfirmasi Selesai Tahap',
+                `Anda telah menjawab ${answeredCount} dari ${total} soal pada tahap ini. Setelah dilanjutkan ke ${nextStageName}, Anda tidak dapat kembali ke soal tahap ini. Lanjutkan?`,
+                () => proceedToNextStageOrFinish(false),
+                true
+            );
+        }
+
+        function proceedToNextStageOrFinish(isAutoTimeout) {
+            clearInterval(state.timerInterval);
+            const totalStages = Object.keys(stageConfig).length;
+
+            if (state.currentStage < totalStages) {
+                const nextStage = state.currentStage + 1;
+                if (isAutoTimeout) {
+                    showCustomDialog(
+                        'Waktu Tahap Habis!',
+                        `Waktu untuk ${stageConfig[state.currentStage].title} telah habis. Sistem otomatis melanjutkan ke ${stageConfig[nextStage].title}.`,
+                        () => startStage(nextStage),
+                        false
+                    );
+                } else {
+                    startStage(nextStage);
+                }
+            } else {
+                finishEntireExam();
+            }
+        }
+
+        function checkQuestionCorrect(q, userAns) {
+            if (userAns === undefined || userAns === null || userAns === '') return false;
+            if (q.type === 'single' || q.type === 'truefalse') {
+                return userAns === q.correct;
+            }
+            if (q.type === 'multiple') {
+                if (!Array.isArray(userAns)) return false;
+                if (userAns.length !== q.correct.length) return false;
+                return q.correct.every((val, index) => val === userAns[index]);
+            }
+            if (q.type === 'short') {
+                return String(userAns).trim().toLowerCase() === String(q.correct).trim().toLowerCase();
+            }
+            return false;
+        }
+
+        function finishEntireExam() {
+            state.isExamActive = false;
+            state.isLockedByViolation = false;
+            clearInterval(state.timerInterval);
+            disableKioskLock();
+
+            const lockBtn = document.getElementById('lockScreenBtn');
+            if (lockBtn) lockBtn.classList.add('hidden');
+
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            let stage1Correct = 0;
+            stage1Questions.forEach((q, idx) => {
+                if (checkQuestionCorrect(q, state.answers[1]?.[idx])) stage1Correct++;
+            });
+
+            let stage2Correct = 0;
+            let reviewHTML = '';
+            stage2Questions.forEach((q, idx) => {
+                const userAns = state.answers[2]?.[idx];
+                const isCorrect = checkQuestionCorrect(q, userAns);
+                if (isCorrect) stage2Correct++;
+
+                reviewHTML += `
+                    <div class="p-3.5 rounded-xl bg-white border ${isCorrect ? 'border-emerald-300' : 'border-red-300'} text-xs space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-extrabold px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                                Soal #${idx + 1} • ${isCorrect ? 'BENAR' : 'SALAH / KOSONG'}
+                            </span>
+                            <span class="text-slate-500 font-semibold">${q.domain}</span>
+                            ${q.passageTitle ? `<span class="text-amber-800 font-bold">• ${q.passageTitle}</span>` : ''}
+                        </div>
+                        <p class="text-slate-800 font-semibold">${q.text}</p>
+                        <p class="text-blue-800"><strong>Pembahasan:</strong> ${q.explanation}</p>
+                    </div>
+                `;
+            });
+
+            const literacyScore = Math.round((stage2Correct / stage2Questions.length) * 100);
+            let categoryText = 'Perlu Intervensi Khusus';
+            if (literacyScore >= 85) categoryText = 'Mahir (Sangat Baik)';
+            else if (literacyScore >= 70) categoryText = 'Cakap (Baik)';
+            else if (literacyScore >= 50) categoryText = 'Dasar (Cukup)';
+
+            let charTotalPoints = 0;
+            const maxCharPoints = characterQuestions.length * 4;
+            characterQuestions.forEach((_, idx) => {
+                const val = state.answers[3]?.[idx];
+                if (typeof val === 'number') charTotalPoints += val;
+            });
+            const charPercentage = Math.round((charTotalPoints / maxCharPoints) * 100);
+            const charPredicate = getSurveyPredicate(charPercentage);
+
+            document.getElementById('resName').textContent = state.student.name;
+            document.getElementById('resNisn').textContent = state.student.nisn;
+            document.getElementById('resClass').textContent = `Kelas ${state.student.className}`;
+            document.getElementById('resTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+
+            const resViolEl = document.getElementById('resViolations');
+            resViolEl.textContent = `${state.violations} Pelanggaran Tercatat`;
+            resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
+
+            document.getElementById('finalNumeracyScore').textContent = literacyScore;
+            document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${stage1Questions.length} Benar`;
+            document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${stage2Questions.length} Benar (${literacyScore}%)`;
+            document.getElementById('resStage2Category').textContent = `Kategori: ${categoryText}`;
+            document.getElementById('resCharacterScore').textContent = `${charPercentage}%`;
+            document.getElementById('resCharacterBadge').textContent = charPredicate;
+
+            document.getElementById('reviewListContainer').innerHTML = reviewHTML;
+
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('resultView').classList.remove('hidden');
+            document.getElementById('securityStatusBadge').innerHTML = `<span class="text-xs font-bold text-emerald-300">UJIAN SELESAI</span>`;
+        }
+    </script>
+</body>
+</html>
