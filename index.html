@@ -15,8 +15,9 @@
             -ms-user-select: none;
             overscroll-behavior: none;
         }
+        /* Saat ujian aktif, kunci scroll halaman luar agar fokus ke layar penuh */
         body.exam-kiosk-active {
-            overflow: auto;
+            overflow: hidden;
             touch-action: manipulation;
         }
         @keyframes sirenFlash {
@@ -32,13 +33,8 @@
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
         .passage-box {
-            max-height: 42vh;
+            max-height: 330px;
             overflow-y: auto;
-        }
-        @media (min-width: 768px) {
-            .passage-box {
-                max-height: 62vh;
-            }
         }
 
         @media print {
@@ -83,7 +79,7 @@
                         Buka Kunci
                     </button>
                 </div>
-                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas tidak valid. Silakan hubungi pengawas ruang.</p>
+                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas salah! (Hint Pengawas: SMP453)</p>
             </div>
         </div>
     </div>
@@ -92,9 +88,9 @@
     <div id="resetPinModal" class="hidden fixed inset-0 z-[9500] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <h3 class="text-lg font-extrabold text-slate-900 mb-1">Verifikasi PIN Pengawas untuk Reset</h3>
-            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Mintalah pengawas memasukkan PIN verifikasi.</p>
+            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Masukkan PIN Pengawas (default: <strong>4530</strong>).</p>
             <input type="password" id="resetPinInput" placeholder="Masukkan PIN Pengawas..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none font-bold text-center tracking-widest mb-2">
-            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Verifikasi ditolak.</p>
+            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Masukkan PIN 4530.</p>
             <div class="flex justify-end gap-2 mt-3">
                 <button onclick="closeResetPinModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100">Batal</button>
                 <button onclick="confirmResetWithPin()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Reset Tryout</button>
@@ -232,8 +228,8 @@
                     <p class="font-bold text-red-300 mb-1">⚠ Aturan Keamanan Layar Penuh:</p>
                     <ul class="list-disc list-inside space-y-1 text-[11px]">
                         <li>Saat tombol mulai ditekan, layar langsung masuk <strong>Fullscreen</strong> menyembunyikan tab &amp; bilah alamat.</li>
-                        <li>Urutan soal dan pilihan jawaban diacak otomatis untuk setiap sesi peserta.</li>
-                        <li>Progres tersimpan otomatis dan ujian dikunci hingga token pengawas dimasukkan jika melampaui <strong>3x pelanggaran</strong>.</li>
+                        <li>Navigasi mundur/maju browser diblokir dan keluar layar penuh akan mengunci ujian.</li>
+                        <li>Maksimal <strong>3x pelanggaran</strong> sebelum ujian dikunci hingga token pengawas dimasukkan.</li>
                     </ul>
                 </div>
             </div>
@@ -267,10 +263,10 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Token Ujian</label>
-                            <span class="text-[11px] font-semibold text-slate-500">Diperoleh dari pengawas ruang</span>
+                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Token Aktif: <strong>TKA2026</strong></span>
                         </div>
-                        <input type="text" id="inputToken" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
-                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Silakan periksa kembali token dari pengawas.</p>
+                        <input type="text" id="inputToken" value="TKA2026" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
+                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Gunakan token: TKA2026</p>
                     </div>
 
                     <div class="pt-2">
@@ -287,7 +283,7 @@
     <!-- ==================== VIEW 2: ANTARMUKA UTAMA UJIAN CBT ==================== -->
     <div id="examView" class="hidden flex-1 flex flex-col overflow-y-auto">
         <div class="bg-white border-b border-slate-200 shadow-sm px-3 sm:px-6 py-2.5">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2 sm:gap-3">
                     <span id="stageBadge" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-800 font-extrabold text-xs sm:text-sm">
                         TAHAP 1: LATIHAN SOAL
@@ -297,9 +293,9 @@
                     </span>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-4 ml-auto">
-                    <div class="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
-                        <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
+                <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+                    <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+                        <span class="text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
                         <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-2 py-0.5 rounded text-xs font-bold hover:bg-white transition">A-</button>
                         <button onclick="setFontSize('base')" id="fontBtn-base" class="px-2 py-0.5 rounded text-sm font-bold bg-white shadow-sm text-blue-700 transition">A</button>
                         <button onclick="setFontSize('lg')" id="fontBtn-lg" class="px-2 py-0.5 rounded text-base font-bold hover:bg-white transition">A+</button>
@@ -934,7 +930,7 @@
                 text: 'Ajakan utama pembicara dalam cuplikan pidato tersebut adalah ....',
                 options: [
                     'Menghindari seluruh bentuk komunikasi daring agar tidak salah paham',
-                    'Membiasakan membaca teliti, mengecek kebenaran sumber, dan berpendapat santun',
+                    'Membiasakan membaca teliti, mengecek kebenarannya sumber, dan berpendapat santun',
                     'Mengutamakan kecepatan menyebarkan kabar daripada memeriksa isinya',
                     'Membatasi kegiatan membaca hanya pada buku cetak lama'
                 ],
@@ -998,7 +994,7 @@
                 text: 'Simpulan yang paling tepat mewakili isi paragraf tersebut adalah ....',
                 options: [
                     'Literasi hanya dibutuhkan saat menghadapi ujian tertulis di sekolah',
-                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan mengolah informasi secara bermanfaat',
+                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan bertindak bijak',
                     'Teks narasi jauh lebih penting dipelajari daripada teks laporan dan argumen',
                     'Membaca baris demi baris sudah cukup tanpa perlu menilai keandalan informasi'
                 ],
@@ -1035,43 +1031,7 @@
             { id: 'K15', dimension: 'Beriman, Bertakwa & Berakhlak Mulia', text: 'Saya bertanggung jawab atas tindakan yang saya lakukan dan bersedia mengakui kesalahan apabila keliru.' }
         ];
 
-        // ==================== 2. PENGACAKAN & PENYIMPANAN LOKAL ====================
-        const STORAGE_KEY = 'cbt_tka_smp453_session_v2';
-        const EXAM_TOKEN = 'TKA2026';
-        const PROCTOR_TOKEN = 'SMP453';
-        const PROCTOR_PIN = '4530';
-
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        function prepareRandomizedQuestions(rawList, shuffleOptions = true) {
-            const shuffledQuestions = shuffleArray(rawList);
-            return shuffledQuestions.map((q) => {
-                const cloned = JSON.parse(JSON.stringify(q));
-                if (!shuffleOptions || !Array.isArray(cloned.options) || cloned.type === 'truefalse') {
-                    return cloned;
-                }
-                const indexedOpts = cloned.options.map((text, origIdx) => ({ text, origIdx }));
-                const shuffledOpts = shuffleArray(indexedOpts);
-                cloned.options = shuffledOpts.map(o => o.text);
-
-                if (cloned.type === 'single') {
-                    cloned.correct = shuffledOpts.findIndex(o => o.origIdx === q.correct);
-                } else if (cloned.type === 'multiple' && Array.isArray(q.correct)) {
-                    cloned.correct = q.correct
-                        .map(origIdx => shuffledOpts.findIndex(o => o.origIdx === origIdx))
-                        .sort((a, b) => a - b);
-                }
-                return cloned;
-            });
-        }
-
+        // ==================== 2. STATE APLIKASI ====================
         const state = {
             student: { name: '', nisn: '', className: '' },
             isExamActive: false,
@@ -1079,103 +1039,22 @@
             isAlarmMuted: false,
             violations: 0,
             maxViolations: 3,
-            proctorPin: PROCTOR_PIN,
+            proctorPin: '4530',
             currentStage: 1,
             currentQIndex: 0,
             timeRemaining: 600,
             timerInterval: null,
             wakeLock: null,
             fontSize: 'base',
-            questionsByStage: {
-                1: stage1Questions,
-                2: stage2Questions,
-                3: characterQuestions
-            },
             answers: { 1: {}, 2: {}, 3: {} },
             doubts: { 1: {}, 2: {}, 3: {} }
         };
 
         const stageConfig = {
-            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, badgeClass: 'bg-emerald-100 text-emerald-800' },
-            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, badgeClass: 'bg-blue-100 text-blue-800' },
-            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, badgeClass: 'bg-purple-100 text-purple-800' }
+            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, questions: stage1Questions, badgeClass: 'bg-emerald-100 text-emerald-800' },
+            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, questions: stage2Questions, badgeClass: 'bg-blue-100 text-blue-800' },
+            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, questions: characterQuestions, badgeClass: 'bg-purple-100 text-purple-800' }
         };
-
-        function getStageQuestions(stageNum) {
-            return state.questionsByStage[stageNum] || [];
-        }
-
-        function saveSessionToStorage() {
-            if (!state.isExamActive) return;
-            try {
-                const payload = {
-                    student: state.student,
-                    isExamActive: state.isExamActive,
-                    isLockedByViolation: state.isLockedByViolation,
-                    violations: state.violations,
-                    currentStage: state.currentStage,
-                    currentQIndex: state.currentQIndex,
-                    timeRemaining: state.timeRemaining,
-                    fontSize: state.fontSize,
-                    questionsByStage: state.questionsByStage,
-                    answers: state.answers,
-                    doubts: state.doubts,
-                    savedAt: Date.now()
-                };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {}
-        }
-
-        function clearSessionStorage() {
-            try {
-                localStorage.removeItem(STORAGE_KEY);
-            } catch (e) {}
-        }
-
-        function restoreSessionFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return false;
-                const saved = JSON.parse(raw);
-                if (!saved || !saved.isExamActive || !saved.student?.name) return false;
-
-                state.student = saved.student;
-                state.isExamActive = true;
-                state.isLockedByViolation = !!saved.isLockedByViolation;
-                state.violations = Number(saved.violations) || 0;
-                state.currentStage = Number(saved.currentStage) || 1;
-                state.currentQIndex = Number(saved.currentQIndex) || 0;
-                state.timeRemaining = Math.max(5, Number(saved.timeRemaining) || stageConfig[state.currentStage].duration);
-                state.fontSize = saved.fontSize || 'base';
-                if (saved.questionsByStage) state.questionsByStage = saved.questionsByStage;
-                if (saved.answers) state.answers = saved.answers;
-                if (saved.doubts) state.doubts = saved.doubts;
-
-                document.getElementById('headerStudentName').textContent = state.student.name;
-                document.getElementById('headerStudentClass').textContent = `Kelas ${state.student.className} • NISN: ${state.student.nisn}`;
-                document.getElementById('headerStudentBadge').classList.remove('hidden');
-                document.getElementById('lockScreenBtn').classList.remove('hidden');
-
-                updateViolationBadge();
-                enableKioskLock();
-
-                document.getElementById('loginView').classList.add('hidden');
-                document.getElementById('examView').classList.remove('hidden');
-
-                if (state.isLockedByViolation) {
-                    setElementHidden('securityModal', false);
-                    setElementHidden('resumeExamBox', true);
-                    setElementHidden('proctorUnlockBox', false);
-                }
-
-                setFontSize(state.fontSize, false);
-                startStage(state.currentStage, true);
-                return true;
-            } catch (e) {
-                clearSessionStorage();
-                return false;
-            }
-        }
 
         // ==================== 3. AUDIO ALARM & WAKE LOCK ====================
         function toggleAlarmMute() {
@@ -1250,6 +1129,679 @@
             document.body.classList.add('exam-kiosk-active');
             try {
                 history.pushState({ examLocked: true }, '', location.href);
+            } catch (e) {}
+        }
+
+        function disableKioskLock() {
+            document.body.classList.remove('exam-kiosk-active');
+            releaseScreenWakeLock();
+        }
+
+        function manualLockOrRestoreFullscreen() {
+            if (!document.fullscreenElement) {
+                enterFullscreen();
+                return;
+            }
+            showCustomDialog(
+                'Layar Penuh Aktif',
+                'Halaman sedang dibuka dalam mode layar penuh tanpa navigasi hingga ujian selesai.',
+                null,
+                false
+            );
+        }
+
+        function setElementHidden(elementId, isHidden) {
+            const el = document.getElementById(elementId);
+            if (el) el.classList.toggle('hidden', isHidden);
+        }
+
+        function updateViolationBadge() {
+            const badge = document.getElementById('sidebarViolationBadge');
+            if (!badge) return;
+            if (state.violations > 0) {
+                badge.textContent = `${state.violations} / ${state.maxViolations}`;
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
+            } else {
+                badge.textContent = `0 / ${state.maxViolations}`;
+                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            }
+        }
+
+        function triggerSecurityViolation(reasonText) {
+            if (!state.isExamActive) return;
+            state.violations += 1;
+            playWarningSiren();
+            updateViolationBadge();
+
+            const reasonEl = document.getElementById('violationReason');
+            if (reasonEl) reasonEl.textContent = reasonText;
+
+            const counterEl = document.getElementById('violationCounterText');
+            if (counterEl) counterEl.textContent = `Pelanggaran ke-${state.violations} dari Maksimal ${state.maxViolations}`;
+
+            setElementHidden('securityModal', false);
+
+            const isOverLimit = state.violations > state.maxViolations;
+            state.isLockedByViolation = isOverLimit;
+            setElementHidden('resumeExamBox', isOverLimit);
+            setElementHidden('proctorUnlockBox', !isOverLimit);
+        }
+
+        function resumeExamFullscreen() {
+            if (state.isLockedByViolation) return;
+            enterFullscreen();
+            setElementHidden('securityModal', true);
+        }
+
+        function unlockWithProctorToken() {
+            const tokenInput = document.getElementById('proctorTokenInput');
+            if (!tokenInput) return;
+            const enteredToken = tokenInput.value.trim().toUpperCase();
+            const validPin = typeof state.proctorPin === 'string' ? state.proctorPin.trim().toUpperCase() : '';
+            const defaultToken = 'SMP453';
+
+            if (enteredToken === defaultToken || (validPin && enteredToken === validPin)) {
+                state.isLockedByViolation = false;
+                state.violations = 0;
+                tokenInput.value = '';
+                updateViolationBadge();
+                setElementHidden('proctorUnlockBox', true);
+                setElementHidden('resumeExamBox', false);
+                setElementHidden('securityModal', true);
+                enterFullscreen();
+            } else {
+                const errEl = document.getElementById('proctorErrorMsg');
+                if (errEl) errEl.classList.remove('hidden');
+            }
+        }
+
+        // Blokir tombol Back / Forward browser selama ujian berlangsung
+        window.addEventListener('popstate', () => {
+            if (!state.isExamActive) return;
+            try {
+                history.pushState({ examLocked: true }, '', location.href);
+            } catch (e) {}
+            triggerSecurityViolation('Navigasi halaman (Back/Forward) diblokir! Tetap di layar penuh hingga ujian selesai.');
+        });
+
+        // Peringatan saat mencoba menutup atau me-refresh halaman selama ujian aktif
+        window.addEventListener('beforeunload', (e) => {
+            if (!state.isExamActive) return;
+            e.preventDefault();
+            e.returnValue = '';
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.isExamActive) {
+                triggerSecurityViolation('Anda terdeteksi meninggalkan halaman ujian (berpindah tab / membuka aplikasi atau jendela lain)!');
+            } else if (!document.hidden && state.isExamActive) {
+                requestScreenWakeLock();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.isExamActive && document.getElementById('securityModal').classList.contains('hidden')) {
+                triggerSecurityViolation('Fokus layar penuh hilang! Dilarang membuka tab pencarian, percakapan, atau jendela lain.');
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && state.isExamActive) {
+                triggerSecurityViolation('Mode Layar Penuh ditutup! Ujian tetap terkunci sampai selesai dikerjakan.');
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            if (state.isExamActive) e.preventDefault();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!state.isExamActive) return;
+            const forbiddenKeys = ['F12', 'PrintScreen', 'F11'];
+            if (forbiddenKeys.includes(e.key)) {
+                e.preventDefault();
+                triggerSecurityViolation(`Tombol sistem (${e.key}) diblokir hingga ujian selesai!`);
+                return;
+            }
+            if (e.ctrlKey || e.metaKey || e.altKey) {
+                const key = e.key.toLowerCase();
+                if (['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w', 'tab', 'i', 'j', 'l', 'k', 'f', 'r'].includes(key)) {
+                    e.preventDefault();
+                    triggerSecurityViolation('Pintasan navigasi, tab, atau pencarian diblokir selama ujian berlangsung!');
+                }
+            }
+        });
+
+        // ==================== 5. LOGIN, TIMER & MANAJEMEN TAHAPAN ====================
+        function handleStartExam(e) {
+            e.preventDefault();
+            const name = document.getElementById('inputName').value.trim();
+            const nisn = document.getElementById('inputNisn').value.trim();
+            const className = document.getElementById('inputClass').value;
+            const token = document.getElementById('inputToken').value.trim().toUpperCase();
+
+            if (token !== 'TKA2026') {
+                document.getElementById('loginTokenError').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('loginTokenError').classList.add('hidden');
+            state.student = { name, nisn, className };
+
+            document.getElementById('headerStudentName').textContent = name;
+            document.getElementById('headerStudentClass').textContent = `Kelas ${className} • NISN: ${nisn}`;
+            document.getElementById('headerStudentBadge').classList.remove('hidden');
+            document.getElementById('lockScreenBtn').classList.remove('hidden');
+
+            state.isExamActive = true;
+            enableKioskLock();
+            enterFullscreen();
+
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+
+            startStage(1);
+        }
+
+        function startStage(stageNum) {
+            state.currentStage = stageNum;
+            state.currentQIndex = 0;
+            const cfg = stageConfig[stageNum];
+            state.timeRemaining = cfg.duration;
+
+            const stageBadge = document.getElementById('stageBadge');
+            stageBadge.textContent = cfg.title;
+            stageBadge.className = `px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${cfg.badgeClass}`;
+            document.getElementById('totalQNumDisplay').textContent = cfg.questions.length;
+
+            clearInterval(state.timerInterval);
+            updateTimerUI();
+            state.timerInterval = setInterval(() => {
+                if (state.isLockedByViolation) return;
+                state.timeRemaining--;
+                updateTimerUI();
+
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    proceedToNextStageOrFinish(true);
+                }
+            }, 1000);
+
+            renderQuestion();
+            renderSidebarGrid();
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(state.timeRemaining / 60);
+            const secs = state.timeRemaining % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const timerEl = document.getElementById('timerDisplay');
+            const containerEl = document.getElementById('timerContainer');
+
+            timerEl.textContent = formatted;
+            if (state.timeRemaining < 120) {
+                timerEl.classList.remove('text-yellow-400');
+                timerEl.classList.add('text-red-400', 'animate-pulse');
+                containerEl.classList.replace('border-blue-500', 'border-red-500');
+            } else {
+                timerEl.classList.add('text-yellow-400');
+                timerEl.classList.remove('text-red-400', 'animate-pulse');
+                containerEl.classList.replace('border-red-500', 'border-blue-500');
+            }
+        }
+
+        function fastForwardStage() {
+            showCustomDialog(
+                'Mode Uji Cepat Pengawas',
+                `Selesaikan segera ${stageConfig[state.currentStage].title} dan lanjutkan ke tahap berikutnya?`,
+                () => proceedToNextStageOrFinish(false),
+                true
+            );
+        }
+
+        // ==================== 6. RENDER SOAL TEKS PANJANG ====================
+        function escapeHtmlAttr(str) {
+            return String(str).replace(/"/g, '&quot;');
+        }
+
+        function renderOptionsHtml(q, savedAns) {
+            if (q.type === 'single' || q.type === 'truefalse') {
+                const letters = ['A', 'B', 'C', 'D'];
+                return `<div class="space-y-2.5">` + q.options.map((opt, idx) => {
+                    const checked = savedAns === idx;
+                    return `
+                        <div onclick="selectSingleAnswer(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
+                            <span class="w-7 h-7 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 ${checked ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 border border-slate-300'}">
+                                ${q.type === 'truefalse' ? (idx === 0 ? 'B' : 'S') : letters[idx]}
+                            </span>
+                            <span class="font-medium text-slate-800">${opt}</span>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            }
+
+            if (q.type === 'multiple') {
+                const currentArr = Array.isArray(savedAns) ? savedAns : [];
+                return `<div class="space-y-2.5">` + q.options.map((opt, idx) => {
+                    const checked = currentArr.includes(idx);
+                    return `
+                        <div onclick="toggleMultipleAnswer(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
+                            <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5 border-2 text-xs font-extrabold ${checked ? 'bg-blue-700 border-blue-700 text-white' : 'border-slate-400 bg-white'}">
+                                ${checked ? '✓' : ''}
+                            </span>
+                            <span class="font-medium text-slate-800">${opt}</span>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            }
+
+            const val = savedAns || '';
+            return `
+                <div class="max-w-md">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Ketik Jawaban Singkat Anda:</label>
+                    <input type="text" value="${escapeHtmlAttr(val)}" oninput="handleShortAnswer(this.value)" placeholder="Tulis jawaban di sini..." class="w-full px-4 py-3 rounded-xl border-2 border-blue-300 focus:border-blue-600 outline-none font-bold text-slate-900 bg-blue-50/30">
+                </div>
+            `;
+        }
+
+        function renderQuestion() {
+            const cfg = stageConfig[state.currentStage];
+            const q = cfg.questions[state.currentQIndex];
+            const savedAns = state.answers[state.currentStage][state.currentQIndex];
+            const isDoubt = !!state.doubts[state.currentStage][state.currentQIndex];
+
+            document.getElementById('currentQNumDisplay').textContent = state.currentQIndex + 1;
+            document.getElementById('doubtCheckbox').checked = isDoubt;
+
+            const container = document.getElementById('questionBodyContainer');
+            const fontClasses = { sm: 'text-sm', base: 'text-base', lg: 'text-lg' };
+            container.className = `p-5 sm:p-7 flex-1 leading-relaxed space-y-5 ${fontClasses[state.fontSize]}`;
+
+            if (state.currentStage === 3) {
+                document.getElementById('questionTypeBadge').textContent = 'Survei Karakter (Skala Sikap)';
+                document.getElementById('questionDomainBadge').textContent = `Dimensi: ${q.dimension}`;
+
+                const scales = [
+                    { val: 4, label: 'Sangat Sesuai', desc: 'Selalu sesuai dengan sikap dan kebiasaan saya' },
+                    { val: 3, label: 'Sesuai', desc: 'Sering sesuai dengan sikap saya sehari-hari' },
+                    { val: 2, label: 'Kurang Sesuai', desc: 'Jarang sesuai dengan sikap saya' },
+                    { val: 1, label: 'Tidak Sesuai', desc: 'Tidak sesuai dengan sikap saya' }
+                ];
+
+                container.innerHTML = `
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-4 sm:p-5 text-slate-800 font-medium">
+                        <p class="text-xs font-bold text-purple-700 uppercase mb-1">Pernyataan Karakter #${state.currentQIndex + 1} (${q.id})</p>
+                        <p class="whitespace-pre-line">"${q.text}"</p>
+                    </div>
+                    <div class="space-y-3 pt-2">
+                        ${scales.map(s => {
+                            const checked = savedAns === s.val;
+                            return `
+                                <label onclick="selectSingleAnswer(${s.val})" class="flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-purple-600 bg-purple-50 shadow-sm' : 'border-slate-200 hover:border-purple-300 hover:bg-slate-50'}">
+                                    <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${checked ? 'border-purple-600 bg-purple-600' : 'border-slate-400'}">
+                                        ${checked ? '<span class="w-2.5 h-2.5 rounded-full bg-white"></span>' : ''}
+                                    </span>
+                                    <div>
+                                        <p class="font-bold text-slate-900">${s.label}</p>
+                                        <p class="text-xs text-slate-500">${s.desc}</p>
+                                    </div>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                const typeLabels = {
+                    single: 'Pilihan Ganda (Pilih 1 Jawaban)',
+                    multiple: 'Pilihan Ganda Kompleks (Pilih >1 Jawaban Benar)',
+                    truefalse: 'Pernyataan Benar / Salah',
+                    short: 'Isian Singkat'
+                };
+                document.getElementById('questionTypeBadge').textContent = typeLabels[q.type];
+                document.getElementById('questionDomainBadge').textContent = q.domain;
+
+                const hasLongPassage = Boolean(q.passage && q.passage.length > 160);
+                const visualHtml = q.svg ? `<div class="my-3">${q.svg}</div>` : '';
+
+                if (hasLongPassage) {
+                    container.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                            <div class="md:col-span-6 bg-amber-50/50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 passage-box shadow-inner">
+                                <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-amber-200">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Teks Bacaan</span>
+                                    <span class="text-[10px] font-semibold text-amber-700">Gulir ke bawah untuk membaca penuh</span>
+                                </div>
+                                ${q.passageTitle ? `<h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-2.5">${q.passageTitle}</h4>` : ''}
+                                <div class="text-slate-800 whitespace-pre-line leading-relaxed">${q.passage}</div>
+                                ${visualHtml}
+                            </div>
+                            <div class="md:col-span-6 space-y-4">
+                                <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
+                                ${renderOptionsHtml(q, savedAns)}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        ${q.passage ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 whitespace-pre-line">${q.passageTitle ? `<p class="font-bold text-slate-900 mb-1.5">${q.passageTitle}</p>` : ''}${q.passage}</div>` : ''}
+                        ${visualHtml}
+                        <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
+                        ${renderOptionsHtml(q, savedAns)}
+                    `;
+                }
+            }
+
+            document.getElementById('prevBtn').disabled = state.currentQIndex === 0;
+            const isLast = state.currentQIndex === cfg.questions.length - 1;
+            if (isLast) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('finishStageBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('finishStageBtn').classList.add('hidden');
+            }
+
+            renderSidebarGrid();
+        }
+
+        function selectSingleAnswer(val) {
+            state.answers[state.currentStage][state.currentQIndex] = val;
+            renderQuestion();
+        }
+
+        function toggleMultipleAnswer(idx) {
+            let arr = state.answers[state.currentStage][state.currentQIndex];
+            if (!Array.isArray(arr)) arr = [];
+            if (arr.includes(idx)) {
+                arr = arr.filter(i => i !== idx);
+            } else {
+                arr.push(idx);
+            }
+            if (arr.length === 0) {
+                delete state.answers[state.currentStage][state.currentQIndex];
+            } else {
+                state.answers[state.currentStage][state.currentQIndex] = arr.sort();
+            }
+            renderQuestion();
+        }
+
+        function handleShortAnswer(val) {
+            const trimmed = val.trim();
+            if (trimmed === '') {
+                delete state.answers[state.currentStage][state.currentQIndex];
+            } else {
+                state.answers[state.currentStage][state.currentQIndex] = trimmed;
+            }
+            renderSidebarGrid();
+        }
+
+        function toggleDoubt() {
+            const current = !!state.doubts[state.currentStage][state.currentQIndex];
+            state.doubts[state.currentStage][state.currentQIndex] = !current;
+            renderQuestion();
+        }
+
+        function navigateQuestion(step) {
+            const total = stageConfig[state.currentStage].questions.length;
+            const nextIdx = state.currentQIndex + step;
+            if (nextIdx >= 0 && nextIdx < total) {
+                state.currentQIndex = nextIdx;
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            state.currentQIndex = idx;
+            renderQuestion();
+            if (window.innerWidth < 1024) {
+                toggleSidebarMobile(false);
+            }
+        }
+
+        function renderSidebarGrid() {
+            const grid = document.getElementById('questionGrid');
+            const total = stageConfig[state.currentStage].questions.length;
+            let html = '';
+
+            for (let i = 0; i < total; i++) {
+                const isCurrent = i === state.currentQIndex;
+                const isDoubt = !!state.doubts[state.currentStage][i];
+                const ans = state.answers[state.currentStage][i];
+                const isAnswered = ans !== undefined && ans !== '' && (!Array.isArray(ans) || ans.length > 0);
+
+                let btnClass = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+                if (isCurrent) {
+                    btnClass = 'bg-blue-700 text-white border-blue-800 ring-2 ring-blue-300';
+                } else if (isDoubt) {
+                    btnClass = 'bg-amber-400 text-slate-950 border-amber-500';
+                } else if (isAnswered) {
+                    btnClass = 'bg-emerald-600 text-white border-emerald-700';
+                }
+
+                html += `
+                    <button onclick="jumpToQuestion(${i})" class="h-10 rounded-xl border font-extrabold text-xs transition flex items-center justify-center ${btnClass}">
+                        ${i + 1}
+                    </button>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function toggleSidebarMobile(forceState) {
+            const sb = document.getElementById('questionSidebar');
+            if (typeof forceState === 'boolean') {
+                sb.classList.toggle('hidden', !forceState);
+            } else {
+                sb.classList.toggle('hidden');
+            }
+            if (!sb.classList.contains('hidden')) {
+                sb.classList.add('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
+            } else {
+                sb.classList.remove('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
+            }
+        }
+
+        function setFontSize(size) {
+            state.fontSize = size;
+            ['sm', 'base', 'lg'].forEach(s => {
+                const btn = document.getElementById(`fontBtn-${s}`);
+                if (s === size) {
+                    btn.classList.add('bg-white', 'shadow-sm', 'text-blue-700');
+                } else {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'text-blue-700');
+                }
+            });
+            renderQuestion();
+        }
+
+        // ==================== 7. KONFIRMASI, RESET & HASIL ====================
+        function showCustomDialog(title, message, onConfirm, showCancel = true) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            const cancelBtn = document.getElementById('dialogCancelBtn');
+            const confirmBtn = document.getElementById('dialogConfirmBtn');
+
+            cancelBtn.classList.toggle('hidden', !showCancel);
+            confirmBtn.onclick = () => {
+                closeCustomDialog();
+                if (onConfirm) onConfirm();
+            };
+            document.getElementById('customDialog').classList.remove('hidden');
+        }
+
+        function closeCustomDialog() {
+            document.getElementById('customDialog').classList.add('hidden');
+        }
+
+        function openResetPinModal() {
+            document.getElementById('resetPinInput').value = '';
+            document.getElementById('resetPinError').classList.add('hidden');
+            document.getElementById('resetPinModal').classList.remove('hidden');
+        }
+
+        function closeResetPinModal() {
+            document.getElementById('resetPinModal').classList.add('hidden');
+        }
+
+        function confirmResetWithPin() {
+            const pin = document.getElementById('resetPinInput').value.trim();
+            if (pin === state.proctorPin || pin.toUpperCase() === 'SMP453') {
+                closeResetPinModal();
+                location.reload();
+            } else {
+                document.getElementById('resetPinError').classList.remove('hidden');
+            }
+        }
+
+  
+        function getSurveyPredicate(percentage) {
+            if (percentage <= 50) return 'Belum Memenuhi Standar';
+            if (percentage <= 75) return 'Cukup / Memenuhi Batas Minimum';
+            if (percentage <= 90) return 'Baik / Di Atas Rata-Rata';
+            return 'Sangat Memuaskan / Istimewa';
+        }
+
+        function confirmFinishStage() {
+            const total = stageConfig[state.currentStage].questions.length;
+            let answeredCount = 0;
+            for (let i = 0; i < total; i++) {
+                const ans = state.answers[state.currentStage][i];
+                if (ans !== undefined && ans !== '' && (!Array.isArray(ans) || ans.length > 0)) {
+                    answeredCount++;
+                }
+            }
+
+            const nextStageName = state.currentStage < 3
+                ? stageConfig[state.currentStage + 1].title
+                : 'Halaman Hasil & Rekapitulasi Akhir';
+
+            showCustomDialog(
+                'Konfirmasi Selesai Tahap',
+                `Anda telah menjawab ${answeredCount} dari ${total} soal pada tahap ini. Setelah dilanjutkan ke ${nextStageName}, Anda tidak dapat kembali ke soal tahap ini. Lanjutkan?`,
+                () => proceedToNextStageOrFinish(false),
+                true
+            );
+        }
+
+        function proceedToNextStageOrFinish(isAutoTimeout) {
+            clearInterval(state.timerInterval);
+            const totalStages = Object.keys(stageConfig).length;
+
+            if (state.currentStage < totalStages) {
+                const nextStage = state.currentStage + 1;
+                if (isAutoTimeout) {
+                    showCustomDialog(
+                        'Waktu Tahap Habis!',
+                        `Waktu untuk ${stageConfig[state.currentStage].title} telah habis. Sistem otomatis melanjutkan ke ${stageConfig[nextStage].title}.`,
+                        () => startStage(nextStage),
+                        false
+                    );
+                } else {
+                    startStage(nextStage);
+                }
+            } else {
+                finishEntireExam();
+            }
+        }
+
+        function checkQuestionCorrect(q, userAns) {
+            if (userAns === undefined || userAns === null || userAns === '') return false;
+            if (q.type === 'single' || q.type === 'truefalse') {
+                return userAns === q.correct;
+            }
+            if (q.type === 'multiple') {
+                if (!Array.isArray(userAns)) return false;
+                if (userAns.length !== q.correct.length) return false;
+                return q.correct.every((val, index) => val === userAns[index]);
+            }
+            if (q.type === 'short') {
+                return String(userAns).trim().toLowerCase() === String(q.correct).trim().toLowerCase();
+            }
+            return false;
+        }
+
+        function finishEntireExam() {
+            state.isExamActive = false;
+            state.isLockedByViolation = false;
+            clearInterval(state.timerInterval);
+            disableKioskLock();
+
+            const lockBtn = document.getElementById('lockScreenBtn');
+            if (lockBtn) lockBtn.classList.add('hidden');
+
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            let stage1Correct = 0;
+            stage1Questions.forEach((q, idx) => {
+                if (checkQuestionCorrect(q, state.answers[1]?.[idx])) stage1Correct++;
+            });
+
+            let stage2Correct = 0;
+            let reviewHTML = '';
+            stage2Questions.forEach((q, idx) => {
+                const userAns = state.answers[2]?.[idx];
+                const isCorrect = checkQuestionCorrect(q, userAns);
+                if (isCorrect) stage2Correct++;
+
+                reviewHTML += `
+                    <div class="p-3.5 rounded-xl bg-white border ${isCorrect ? 'border-emerald-300' : 'border-red-300'} text-xs space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-extrabold px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                                Soal #${idx + 1} • ${isCorrect ? 'BENAR' : 'SALAH / KOSONG'}
+                            </span>
+                            <span class="text-slate-500 font-semibold">${q.domain}</span>
+                            ${q.passageTitle ? `<span class="text-amber-800 font-bold">• ${q.passageTitle}</span>` : ''}
+                        </div>
+                        <p class="text-slate-800 font-semibold">${q.text}</p>
+                        <p class="text-blue-800"><strong>Pembahasan:</strong> ${q.explanation}</p>
+                    </div>
+                `;
+            });
+
+            const literacyScore = Math.round((stage2Correct / stage2Questions.length) * 100);
+            let categoryText = 'Perlu Intervensi Khusus';
+            if (literacyScore >= 85) categoryText = 'Mahir (Sangat Baik)';
+            else if (literacyScore >= 70) categoryText = 'Cakap (Baik)';
+            else if (literacyScore >= 50) categoryText = 'Dasar (Cukup)';
+
+            let charTotalPoints = 0;
+            const maxCharPoints = characterQuestions.length * 4;
+            characterQuestions.forEach((_, idx) => {
+                const val = state.answers[3]?.[idx];
+                if (typeof val === 'number') charTotalPoints += val;
+            });
+            const charPercentage = Math.round((charTotalPoints / maxCharPoints) * 100);
+            const charPredicate = getSurveyPredicate(charPercentage);
+
+            document.getElementById('resName').textContent = state.student.name;
+            document.getElementById('resNisn').textContent = state.student.nisn;
+            document.getElementById('resClass').textContent = `Kelas ${state.student.className}`;
+            document.getElementById('resTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+
+            const resViolEl = document.getElementById('resViolations');
+            resViolEl.textContent = `${state.violations} Pelanggaran Tercatat`;
+            resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
+
+            document.getElementById('finalNumeracyScore').textContent = literacyScore;
+            document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${stage1Questions.length} Benar`;
+            document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${stage2Questions.length} Benar (${literacyScore}%)`;
+            document.getElementById('resStage2Category').textContent = `Kategori: ${categoryText}`;
+            document.getElementById('resCharacterScore').textContent = `${charPercentage}%`;
+            document.getElementById('resCharacterBadge').textContent = charPredicate;
+
+            document.getElementById('reviewListContainer').innerHTML = reviewHTML;
+
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('resultView').classList.remove('hidden');
+            document.getElementById('securityStatusBadge').innerHTML = `<span class="text-xs font-bold text-emerald-300">UJIAN SELESAI</span>`;
+        }
+    </script>
+</body>
+</html>
+  
+te({ examLocked: true }, '', location.href);
             } catch (e) {}
         }
 
@@ -1393,12 +1945,9 @@
             }
         });
 
-        // ==================== 5. LOGIN, TIMER & MANAJEMEN TAHAPAN ====================
+        // ==================== 6. MULAI UJIAN, TIMER & MANAJEMEN TAHAPAN ====================
         function handleStartExam(e) {
             e.preventDefault();
-            const name = document.getElementById('inputName').value.trim();
-            const nisn = document.getElementById('inputNisn').value.trim();
-            const className = document.getElementById('inputClass').value;
             const token = document.getElementById('inputToken').value.trim().toUpperCase();
 
             if (token !== EXAM_TOKEN) {
@@ -1407,7 +1956,6 @@
             }
 
             document.getElementById('loginTokenError').classList.add('hidden');
-            state.student = { name, nisn, className };
 
             state.questionsByStage = {
                 1: prepareRandomizedQuestions(stage1Questions, true),
@@ -1415,10 +1963,7 @@
                 3: prepareRandomizedQuestions(characterQuestions, false)
             };
 
-            document.getElementById('headerStudentName').textContent = name;
-            document.getElementById('headerStudentClass').textContent = `Kelas ${className} • NISN: ${nisn}`;
-            document.getElementById('headerStudentBadge').classList.remove('hidden');
-            document.getElementById('lockScreenBtn').classList.remove('hidden');
+            applyStudentHeaderUI();
 
             state.isExamActive = true;
             enableKioskLock();
@@ -1494,7 +2039,7 @@
             );
         }
 
-        // ==================== 6. RENDER SOAL TEKS PANJANG ====================
+        // ==================== 7. RENDER SOAL TEKS PANJANG ====================
         function escapeHtmlAttr(str) {
             return String(str).replace(/"/g, '&quot;');
         }
@@ -1757,7 +2302,7 @@
             if (shouldRender) renderQuestion();
         }
 
-        // ==================== 7. KONFIRMASI, RESET & HASIL ====================
+        // ==================== 8. KONFIRMASI, RESET & HASIL ====================
         function showCustomDialog(title, message, onConfirm, showCancel = true) {
             document.getElementById('dialogTitle').textContent = title;
             document.getElementById('dialogMessage').textContent = message;
@@ -1922,14 +2467,19 @@
             const charPercentage = Math.round((charTotalPoints / maxCharPoints) * 100);
             const charPredicate = getSurveyPredicate(charPercentage);
 
-            document.getElementById('resName').textContent = state.student.name;
-            document.getElementById('resNisn').textContent = state.student.nisn;
-            document.getElementById('resClass').textContent = `Kelas ${state.student.className}`;
+            const s = state.student;
+            document.getElementById('resSubjectHeader').textContent = `Laporan Hasil Tryout TKA • ${s.subject}`;
+            document.getElementById('resName').textContent = s.name.toUpperCase();
+            document.getElementById('resNisn').textContent = `${s.nisn} / ${s.username}`;
+            document.getElementById('resBirth').textContent = formatBirthFull(s);
+            document.getElementById('resClass').textContent = `Kelas ${s.className}`;
+            document.getElementById('resProctorRoom').textContent = s.proctorRoom;
+            document.getElementById('resSessionSubject').textContent = `${s.session} • ${s.subject}`;
             document.getElementById('resTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
 
             const resViolEl = document.getElementById('resViolations');
-            resViolEl.textContent = `${state.violations} Pelanggaran Tercatat`;
-            resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
+            resViolEl.textContent = `${state.violations} Pelanggaran`;
+            resViolEl.className = state.violations === 0 ? 'text-emerald-700' : 'text-red-600';
 
             document.getElementById('finalNumeracyScore').textContent = literacyScore;
             document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${s1List.length} Benar`;
