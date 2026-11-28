@@ -15,7 +15,6 @@
             -ms-user-select: none;
             overscroll-behavior: none;
         }
-        /* Saat ujian aktif, kunci scroll halaman luar agar fokus ke layar penuh */
         body.exam-kiosk-active {
             overflow: auto;
             touch-action: manipulation;
@@ -33,8 +32,13 @@
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
         .passage-box {
-            max-height: 330px;
+            max-height: 42vh;
             overflow-y: auto;
+        }
+        @media (min-width: 768px) {
+            .passage-box {
+                max-height: 62vh;
+            }
         }
 
         @media print {
@@ -79,7 +83,7 @@
                         Buka Kunci
                     </button>
                 </div>
-                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas salah! (Hint Pengawas: SMP453)</p>
+                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas tidak valid. Silakan hubungi pengawas ruang.</p>
             </div>
         </div>
     </div>
@@ -88,9 +92,9 @@
     <div id="resetPinModal" class="hidden fixed inset-0 z-[9500] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <h3 class="text-lg font-extrabold text-slate-900 mb-1">Verifikasi PIN Pengawas untuk Reset</h3>
-            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Masukkan PIN Pengawas (default: <strong>4530</strong>).</p>
+            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Mintalah pengawas memasukkan PIN verifikasi.</p>
             <input type="password" id="resetPinInput" placeholder="Masukkan PIN Pengawas..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none font-bold text-center tracking-widest mb-2">
-            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Masukkan PIN 4530.</p>
+            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Verifikasi ditolak.</p>
             <div class="flex justify-end gap-2 mt-3">
                 <button onclick="closeResetPinModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100">Batal</button>
                 <button onclick="confirmResetWithPin()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Reset Tryout</button>
@@ -228,8 +232,8 @@
                     <p class="font-bold text-red-300 mb-1">⚠ Aturan Keamanan Layar Penuh:</p>
                     <ul class="list-disc list-inside space-y-1 text-[11px]">
                         <li>Saat tombol mulai ditekan, layar langsung masuk <strong>Fullscreen</strong> menyembunyikan tab &amp; bilah alamat.</li>
-                        <li>Navigasi mundur/maju browser diblokir dan keluar layar penuh akan mengunci ujian.</li>
-                        <li>Maksimal <strong>3x pelanggaran</strong> sebelum ujian dikunci hingga token pengawas dimasukkan.</li>
+                        <li>Urutan soal dan pilihan jawaban diacak otomatis untuk setiap sesi peserta.</li>
+                        <li>Progres tersimpan otomatis dan ujian dikunci hingga token pengawas dimasukkan jika melampaui <strong>3x pelanggaran</strong>.</li>
                     </ul>
                 </div>
             </div>
@@ -263,10 +267,10 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Token Ujian</label>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Token Aktif: <strong>TKA2026</strong></span>
+                            <span class="text-[11px] font-semibold text-slate-500">Diperoleh dari pengawas ruang</span>
                         </div>
-                        <input type="text" id="inputToken" value="TKA2026" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
-                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Gunakan token: TKA2026</p>
+                        <input type="text" id="inputToken" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
+                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Silakan periksa kembali token dari pengawas.</p>
                     </div>
 
                     <div class="pt-2">
@@ -283,7 +287,7 @@
     <!-- ==================== VIEW 2: ANTARMUKA UTAMA UJIAN CBT ==================== -->
     <div id="examView" class="hidden flex-1 flex flex-col overflow-y-auto">
         <div class="bg-white border-b border-slate-200 shadow-sm px-3 sm:px-6 py-2.5">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                 <div class="flex items-center gap-2 sm:gap-3">
                     <span id="stageBadge" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-800 font-extrabold text-xs sm:text-sm">
                         TAHAP 1: LATIHAN SOAL
@@ -293,9 +297,9 @@
                     </span>
                 </div>
 
-                <div class="flex items-center gap-3 sm:gap-4 ml-auto">
-                    <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
-                        <span class="text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
+                <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+                    <div class="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+                        <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
                         <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-2 py-0.5 rounded text-xs font-bold hover:bg-white transition">A-</button>
                         <button onclick="setFontSize('base')" id="fontBtn-base" class="px-2 py-0.5 rounded text-sm font-bold bg-white shadow-sm text-blue-700 transition">A</button>
                         <button onclick="setFontSize('lg')" id="fontBtn-lg" class="px-2 py-0.5 rounded text-base font-bold hover:bg-white transition">A+</button>
@@ -930,7 +934,7 @@
                 text: 'Ajakan utama pembicara dalam cuplikan pidato tersebut adalah ....',
                 options: [
                     'Menghindari seluruh bentuk komunikasi daring agar tidak salah paham',
-                    'Membiasakan membaca teliti, mengecek kebenarannya sumber, dan berpendapat santun',
+                    'Membiasakan membaca teliti, mengecek kebenaran sumber, dan berpendapat santun',
                     'Mengutamakan kecepatan menyebarkan kabar daripada memeriksa isinya',
                     'Membatasi kegiatan membaca hanya pada buku cetak lama'
                 ],
@@ -1031,7 +1035,43 @@
             { id: 'K15', dimension: 'Beriman, Bertakwa & Berakhlak Mulia', text: 'Saya bertanggung jawab atas tindakan yang saya lakukan dan bersedia mengakui kesalahan apabila keliru.' }
         ];
 
-        // ==================== 2. STATE APLIKASI ====================
+        // ==================== 2. PENGACAKAN & PENYIMPANAN LOKAL ====================
+        const STORAGE_KEY = 'cbt_tka_smp453_session_v2';
+        const EXAM_TOKEN = 'TKA2026';
+        const PROCTOR_TOKEN = 'SMP453';
+        const PROCTOR_PIN = '4530';
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareRandomizedQuestions(rawList, shuffleOptions = true) {
+            const shuffledQuestions = shuffleArray(rawList);
+            return shuffledQuestions.map((q) => {
+                const cloned = JSON.parse(JSON.stringify(q));
+                if (!shuffleOptions || !Array.isArray(cloned.options) || cloned.type === 'truefalse') {
+                    return cloned;
+                }
+                const indexedOpts = cloned.options.map((text, origIdx) => ({ text, origIdx }));
+                const shuffledOpts = shuffleArray(indexedOpts);
+                cloned.options = shuffledOpts.map(o => o.text);
+
+                if (cloned.type === 'single') {
+                    cloned.correct = shuffledOpts.findIndex(o => o.origIdx === q.correct);
+                } else if (cloned.type === 'multiple' && Array.isArray(q.correct)) {
+                    cloned.correct = q.correct
+                        .map(origIdx => shuffledOpts.findIndex(o => o.origIdx === origIdx))
+                        .sort((a, b) => a - b);
+                }
+                return cloned;
+            });
+        }
+
         const state = {
             student: { name: '', nisn: '', className: '' },
             isExamActive: false,
@@ -1039,22 +1079,103 @@
             isAlarmMuted: false,
             violations: 0,
             maxViolations: 3,
-            proctorPin: '4530',
+            proctorPin: PROCTOR_PIN,
             currentStage: 1,
             currentQIndex: 0,
             timeRemaining: 600,
             timerInterval: null,
             wakeLock: null,
             fontSize: 'base',
+            questionsByStage: {
+                1: stage1Questions,
+                2: stage2Questions,
+                3: characterQuestions
+            },
             answers: { 1: {}, 2: {}, 3: {} },
             doubts: { 1: {}, 2: {}, 3: {} }
         };
 
         const stageConfig = {
-            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, questions: stage1Questions, badgeClass: 'bg-emerald-100 text-emerald-800' },
-            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, questions: stage2Questions, badgeClass: 'bg-blue-100 text-blue-800' },
-            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, questions: characterQuestions, badgeClass: 'bg-purple-100 text-purple-800' }
+            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, badgeClass: 'bg-emerald-100 text-emerald-800' },
+            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, badgeClass: 'bg-blue-100 text-blue-800' },
+            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, badgeClass: 'bg-purple-100 text-purple-800' }
         };
+
+        function getStageQuestions(stageNum) {
+            return state.questionsByStage[stageNum] || [];
+        }
+
+        function saveSessionToStorage() {
+            if (!state.isExamActive) return;
+            try {
+                const payload = {
+                    student: state.student,
+                    isExamActive: state.isExamActive,
+                    isLockedByViolation: state.isLockedByViolation,
+                    violations: state.violations,
+                    currentStage: state.currentStage,
+                    currentQIndex: state.currentQIndex,
+                    timeRemaining: state.timeRemaining,
+                    fontSize: state.fontSize,
+                    questionsByStage: state.questionsByStage,
+                    answers: state.answers,
+                    doubts: state.doubts,
+                    savedAt: Date.now()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function clearSessionStorage() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+        }
+
+        function restoreSessionFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const saved = JSON.parse(raw);
+                if (!saved || !saved.isExamActive || !saved.student?.name) return false;
+
+                state.student = saved.student;
+                state.isExamActive = true;
+                state.isLockedByViolation = !!saved.isLockedByViolation;
+                state.violations = Number(saved.violations) || 0;
+                state.currentStage = Number(saved.currentStage) || 1;
+                state.currentQIndex = Number(saved.currentQIndex) || 0;
+                state.timeRemaining = Math.max(5, Number(saved.timeRemaining) || stageConfig[state.currentStage].duration);
+                state.fontSize = saved.fontSize || 'base';
+                if (saved.questionsByStage) state.questionsByStage = saved.questionsByStage;
+                if (saved.answers) state.answers = saved.answers;
+                if (saved.doubts) state.doubts = saved.doubts;
+
+                document.getElementById('headerStudentName').textContent = state.student.name;
+                document.getElementById('headerStudentClass').textContent = `Kelas ${state.student.className} • NISN: ${state.student.nisn}`;
+                document.getElementById('headerStudentBadge').classList.remove('hidden');
+                document.getElementById('lockScreenBtn').classList.remove('hidden');
+
+                updateViolationBadge();
+                enableKioskLock();
+
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('examView').classList.remove('hidden');
+
+                if (state.isLockedByViolation) {
+                    setElementHidden('securityModal', false);
+                    setElementHidden('resumeExamBox', true);
+                    setElementHidden('proctorUnlockBox', false);
+                }
+
+                setFontSize(state.fontSize, false);
+                startStage(state.currentStage, true);
+                return true;
+            } catch (e) {
+                clearSessionStorage();
+                return false;
+            }
+        }
 
         // ==================== 3. AUDIO ALARM & WAKE LOCK ====================
         function toggleAlarmMute() {
@@ -1185,6 +1306,7 @@
             state.isLockedByViolation = isOverLimit;
             setElementHidden('resumeExamBox', isOverLimit);
             setElementHidden('proctorUnlockBox', !isOverLimit);
+            saveSessionToStorage();
         }
 
         function resumeExamFullscreen() {
@@ -1198,9 +1320,8 @@
             if (!tokenInput) return;
             const enteredToken = tokenInput.value.trim().toUpperCase();
             const validPin = typeof state.proctorPin === 'string' ? state.proctorPin.trim().toUpperCase() : '';
-            const defaultToken = 'SMP453';
 
-            if (enteredToken === defaultToken || (validPin && enteredToken === validPin)) {
+            if (enteredToken === PROCTOR_TOKEN || (validPin && enteredToken === validPin)) {
                 state.isLockedByViolation = false;
                 state.violations = 0;
                 tokenInput.value = '';
@@ -1208,6 +1329,7 @@
                 setElementHidden('proctorUnlockBox', true);
                 setElementHidden('resumeExamBox', false);
                 setElementHidden('securityModal', true);
+                saveSessionToStorage();
                 enterFullscreen();
             } else {
                 const errEl = document.getElementById('proctorErrorMsg');
@@ -1215,7 +1337,6 @@
             }
         }
 
-        // Blokir tombol Back / Forward browser selama ujian berlangsung
         window.addEventListener('popstate', () => {
             if (!state.isExamActive) return;
             try {
@@ -1224,9 +1345,9 @@
             triggerSecurityViolation('Navigasi halaman (Back/Forward) diblokir! Tetap di layar penuh hingga ujian selesai.');
         });
 
-        // Peringatan saat mencoba menutup atau me-refresh halaman selama ujian aktif
         window.addEventListener('beforeunload', (e) => {
             if (!state.isExamActive) return;
+            saveSessionToStorage();
             e.preventDefault();
             e.returnValue = '';
         });
@@ -1280,13 +1401,19 @@
             const className = document.getElementById('inputClass').value;
             const token = document.getElementById('inputToken').value.trim().toUpperCase();
 
-            if (token !== 'TKA2026') {
+            if (token !== EXAM_TOKEN) {
                 document.getElementById('loginTokenError').classList.remove('hidden');
                 return;
             }
 
             document.getElementById('loginTokenError').classList.add('hidden');
             state.student = { name, nisn, className };
+
+            state.questionsByStage = {
+                1: prepareRandomizedQuestions(stage1Questions, true),
+                2: prepareRandomizedQuestions(stage2Questions, true),
+                3: prepareRandomizedQuestions(characterQuestions, false)
+            };
 
             document.getElementById('headerStudentName').textContent = name;
             document.getElementById('headerStudentClass').textContent = `Kelas ${className} • NISN: ${nisn}`;
@@ -1300,19 +1427,24 @@
             document.getElementById('loginView').classList.add('hidden');
             document.getElementById('examView').classList.remove('hidden');
 
-            startStage(1);
+            startStage(1, false);
         }
 
-        function startStage(stageNum) {
+        function startStage(stageNum, isRestoring = false) {
             state.currentStage = stageNum;
-            state.currentQIndex = 0;
+            if (!isRestoring) {
+                state.currentQIndex = 0;
+                state.timeRemaining = stageConfig[stageNum].duration;
+            }
             const cfg = stageConfig[stageNum];
-            state.timeRemaining = cfg.duration;
+            const questions = getStageQuestions(stageNum);
 
             const stageBadge = document.getElementById('stageBadge');
             stageBadge.textContent = cfg.title;
             stageBadge.className = `px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${cfg.badgeClass}`;
-            document.getElementById('totalQNumDisplay').textContent = cfg.questions.length;
+            document.getElementById('totalQNumDisplay').textContent = questions.length;
+
+            saveSessionToStorage();
 
             clearInterval(state.timerInterval);
             updateTimerUI();
@@ -1320,6 +1452,9 @@
                 if (state.isLockedByViolation) return;
                 state.timeRemaining--;
                 updateTimerUI();
+                if (state.timeRemaining % 5 === 0) {
+                    saveSessionToStorage();
+                }
 
                 if (state.timeRemaining <= 0) {
                     clearInterval(state.timerInterval);
@@ -1405,8 +1540,8 @@
         }
 
         function renderQuestion() {
-            const cfg = stageConfig[state.currentStage];
-            const q = cfg.questions[state.currentQIndex];
+            const questions = getStageQuestions(state.currentStage);
+            const q = questions[state.currentQIndex];
             const savedAns = state.answers[state.currentStage][state.currentQIndex];
             const isDoubt = !!state.doubts[state.currentStage][state.currentQIndex];
 
@@ -1492,7 +1627,7 @@
             }
 
             document.getElementById('prevBtn').disabled = state.currentQIndex === 0;
-            const isLast = state.currentQIndex === cfg.questions.length - 1;
+            const isLast = state.currentQIndex === questions.length - 1;
             if (isLast) {
                 document.getElementById('nextBtn').classList.add('hidden');
                 document.getElementById('finishStageBtn').classList.remove('hidden');
@@ -1506,6 +1641,7 @@
 
         function selectSingleAnswer(val) {
             state.answers[state.currentStage][state.currentQIndex] = val;
+            saveSessionToStorage();
             renderQuestion();
         }
 
@@ -1520,8 +1656,9 @@
             if (arr.length === 0) {
                 delete state.answers[state.currentStage][state.currentQIndex];
             } else {
-                state.answers[state.currentStage][state.currentQIndex] = arr.sort();
+                state.answers[state.currentStage][state.currentQIndex] = arr.sort((a, b) => a - b);
             }
+            saveSessionToStorage();
             renderQuestion();
         }
 
@@ -1532,26 +1669,30 @@
             } else {
                 state.answers[state.currentStage][state.currentQIndex] = trimmed;
             }
+            saveSessionToStorage();
             renderSidebarGrid();
         }
 
         function toggleDoubt() {
             const current = !!state.doubts[state.currentStage][state.currentQIndex];
             state.doubts[state.currentStage][state.currentQIndex] = !current;
+            saveSessionToStorage();
             renderQuestion();
         }
 
         function navigateQuestion(step) {
-            const total = stageConfig[state.currentStage].questions.length;
+            const total = getStageQuestions(state.currentStage).length;
             const nextIdx = state.currentQIndex + step;
             if (nextIdx >= 0 && nextIdx < total) {
                 state.currentQIndex = nextIdx;
+                saveSessionToStorage();
                 renderQuestion();
             }
         }
 
         function jumpToQuestion(idx) {
             state.currentQIndex = idx;
+            saveSessionToStorage();
             renderQuestion();
             if (window.innerWidth < 1024) {
                 toggleSidebarMobile(false);
@@ -1560,7 +1701,7 @@
 
         function renderSidebarGrid() {
             const grid = document.getElementById('questionGrid');
-            const total = stageConfig[state.currentStage].questions.length;
+            const total = getStageQuestions(state.currentStage).length;
             let html = '';
 
             for (let i = 0; i < total; i++) {
@@ -1601,17 +1742,19 @@
             }
         }
 
-        function setFontSize(size) {
+        function setFontSize(size, shouldRender = true) {
             state.fontSize = size;
             ['sm', 'base', 'lg'].forEach(s => {
                 const btn = document.getElementById(`fontBtn-${s}`);
+                if (!btn) return;
                 if (s === size) {
                     btn.classList.add('bg-white', 'shadow-sm', 'text-blue-700');
                 } else {
                     btn.classList.remove('bg-white', 'shadow-sm', 'text-blue-700');
                 }
             });
-            renderQuestion();
+            saveSessionToStorage();
+            if (shouldRender) renderQuestion();
         }
 
         // ==================== 7. KONFIRMASI, RESET & HASIL ====================
@@ -1645,7 +1788,8 @@
 
         function confirmResetWithPin() {
             const pin = document.getElementById('resetPinInput').value.trim();
-            if (pin === state.proctorPin || pin.toUpperCase() === 'SMP453') {
+            if (pin === state.proctorPin || pin.toUpperCase() === PROCTOR_TOKEN) {
+                clearSessionStorage();
                 closeResetPinModal();
                 location.reload();
             } else {
@@ -1661,7 +1805,7 @@
         }
 
         function confirmFinishStage() {
-            const total = stageConfig[state.currentStage].questions.length;
+            const total = getStageQuestions(state.currentStage).length;
             let answeredCount = 0;
             for (let i = 0; i < total; i++) {
                 const ans = state.answers[state.currentStage][i];
@@ -1692,11 +1836,11 @@
                     showCustomDialog(
                         'Waktu Tahap Habis!',
                         `Waktu untuk ${stageConfig[state.currentStage].title} telah habis. Sistem otomatis melanjutkan ke ${stageConfig[nextStage].title}.`,
-                        () => startStage(nextStage),
+                        () => startStage(nextStage, false),
                         false
                     );
                 } else {
-                    startStage(nextStage);
+                    startStage(nextStage, false);
                 }
             } else {
                 finishEntireExam();
@@ -1723,6 +1867,7 @@
             state.isExamActive = false;
             state.isLockedByViolation = false;
             clearInterval(state.timerInterval);
+            clearSessionStorage();
             disableKioskLock();
 
             const lockBtn = document.getElementById('lockScreenBtn');
@@ -1732,14 +1877,16 @@
                 document.exitFullscreen().catch(() => {});
             }
 
+            const s1List = getStageQuestions(1);
             let stage1Correct = 0;
-            stage1Questions.forEach((q, idx) => {
+            s1List.forEach((q, idx) => {
                 if (checkQuestionCorrect(q, state.answers[1]?.[idx])) stage1Correct++;
             });
 
+            const s2List = getStageQuestions(2);
             let stage2Correct = 0;
             let reviewHTML = '';
-            stage2Questions.forEach((q, idx) => {
+            s2List.forEach((q, idx) => {
                 const userAns = state.answers[2]?.[idx];
                 const isCorrect = checkQuestionCorrect(q, userAns);
                 if (isCorrect) stage2Correct++;
@@ -1759,15 +1906,16 @@
                 `;
             });
 
-            const literacyScore = Math.round((stage2Correct / stage2Questions.length) * 100);
+            const literacyScore = Math.round((stage2Correct / s2List.length) * 100);
             let categoryText = 'Perlu Intervensi Khusus';
             if (literacyScore >= 85) categoryText = 'Mahir (Sangat Baik)';
             else if (literacyScore >= 70) categoryText = 'Cakap (Baik)';
             else if (literacyScore >= 50) categoryText = 'Dasar (Cukup)';
 
+            const s3List = getStageQuestions(3);
             let charTotalPoints = 0;
-            const maxCharPoints = characterQuestions.length * 4;
-            characterQuestions.forEach((_, idx) => {
+            const maxCharPoints = s3List.length * 4;
+            s3List.forEach((_, idx) => {
                 const val = state.answers[3]?.[idx];
                 if (typeof val === 'number') charTotalPoints += val;
             });
@@ -1784,8 +1932,8 @@
             resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
 
             document.getElementById('finalNumeracyScore').textContent = literacyScore;
-            document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${stage1Questions.length} Benar`;
-            document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${stage2Questions.length} Benar (${literacyScore}%)`;
+            document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${s1List.length} Benar`;
+            document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${s2List.length} Benar (${literacyScore}%)`;
             document.getElementById('resStage2Category').textContent = `Kategori: ${categoryText}`;
             document.getElementById('resCharacterScore').textContent = `${charPercentage}%`;
             document.getElementById('resCharacterBadge').textContent = charPredicate;
@@ -1796,6 +1944,11 @@
             document.getElementById('resultView').classList.remove('hidden');
             document.getElementById('securityStatusBadge').innerHTML = `<span class="text-xs font-bold text-emerald-300">UJIAN SELESAI</span>`;
         }
+
+        // Pulihkan sesi otomatis jika halaman tidak sengaja ter-refresh saat ujian berlangsung
+        window.addEventListener('DOMContentLoaded', () => {
+            restoreSessionFromStorage();
+        });
     </script>
 </body>
 </html>
