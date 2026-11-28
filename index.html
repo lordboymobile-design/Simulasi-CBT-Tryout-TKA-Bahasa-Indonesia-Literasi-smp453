@@ -15,9 +15,8 @@
             -ms-user-select: none;
             overscroll-behavior: none;
         }
-        /* Saat ujian aktif, kunci scroll halaman luar agar fokus ke layar penuh */
         body.exam-kiosk-active {
-            overflow: hidden;
+            overflow: auto;
             touch-action: manipulation;
         }
         @keyframes sirenFlash {
@@ -33,13 +32,35 @@
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
         .passage-box {
-            max-height: 330px;
+            max-height: 42vh;
             overflow-y: auto;
+        }
+        @media (min-width: 768px) {
+            .passage-box {
+                max-height: 62vh;
+            }
         }
 
         @media print {
             .no-print { display: none !important; }
             body { background: white !important; overflow: visible !important; }
+            body.printing-card #appHeader,
+            body.printing-card #loginView,
+            body.printing-card #examView,
+            body.printing-card #resultView {
+                display: none !important;
+            }
+            body.printing-card #sampleCardModal {
+                position: static !important;
+                display: block !important;
+                background: white !important;
+                padding: 0 !important;
+            }
+            body.printing-card #sampleCardDialogBox {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+            }
         }
     </style>
 </head>
@@ -79,7 +100,7 @@
                         Buka Kunci
                     </button>
                 </div>
-                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas salah! (Hint Pengawas: SMP453)</p>
+                <p id="proctorErrorMsg" class="text-xs text-red-400 mt-2 hidden">Token Pengawas tidak valid. Silakan hubungi pengawas ruang.</p>
             </div>
         </div>
     </div>
@@ -88,12 +109,93 @@
     <div id="resetPinModal" class="hidden fixed inset-0 z-[9500] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <h3 class="text-lg font-extrabold text-slate-900 mb-1">Verifikasi PIN Pengawas untuk Reset</h3>
-            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Masukkan PIN Pengawas (default: <strong>4530</strong>).</p>
+            <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Mintalah pengawas memasukkan PIN verifikasi.</p>
             <input type="password" id="resetPinInput" placeholder="Masukkan PIN Pengawas..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none font-bold text-center tracking-widest mb-2">
-            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Masukkan PIN 4530.</p>
+            <p id="resetPinError" class="text-xs text-red-600 font-semibold mb-3 hidden">PIN Pengawas salah! Verifikasi ditolak.</p>
             <div class="flex justify-end gap-2 mt-3">
                 <button onclick="closeResetPinModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100">Batal</button>
                 <button onclick="confirmResetWithPin()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Reset Tryout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CONTOH KARTU LOGIN TKA ==================== -->
+    <div id="sampleCardModal" class="hidden fixed inset-0 z-[9200] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div id="sampleCardDialogBox" class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 no-print">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Kartu Login Peserta TKA (Contoh Simulasi)</h3>
+                    <p class="text-xs text-slate-500">Gunakan data pada kartu ini untuk simulasi login atau cetak sebagai contoh kartu peserta.</p>
+                </div>
+                <button onclick="closeSampleCardModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <!-- Desain Kartu Login TKA -->
+            <div id="printableLoginCard" class="border-2 border-slate-800 rounded-xl overflow-hidden bg-white text-slate-900">
+                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b-2 border-yellow-400">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-yellow-300 font-bold">KARTU LOGIN PESERTA TRYOUT TKA</p>
+                        <p class="text-sm font-extrabold">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-extrabold text-[10px] uppercase">TKA 2026</span>
+                </div>
+
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Nama Lengkap Peserta</p>
+                            <p id="cardPreviewName" class="font-extrabold text-slate-900 text-sm">AHMAD FAUZI RAMADHAN</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">NISN / Nomor Peserta</p>
+                            <p id="cardPreviewNisn" class="font-extrabold text-slate-900 text-sm font-mono">0098453101</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Tempat, Tanggal Lahir</p>
+                            <p id="cardPreviewBirth" class="font-bold text-slate-800">Lamongan, 14 Mei 2011</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Kelas / Rombel</p>
+                            <p id="cardPreviewClass" class="font-bold text-slate-800">Kelas IXA</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 bg-blue-50/70 p-3 rounded-lg border border-blue-200">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-blue-700">Username Login</p>
+                            <p id="cardPreviewUser" class="font-mono font-extrabold text-sm text-slate-950">P05090453001</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-blue-700">Password</p>
+                            <p id="cardPreviewPass" class="font-mono font-extrabold text-sm text-slate-950">45309A*</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-amber-50/70 p-3 rounded-lg border border-amber-200">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-amber-800">ID Proktor / Ruang</p>
+                            <p id="cardPreviewProctor" class="font-bold text-slate-900">PROKTOR-01 / LAB-KOMP 1</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-amber-800">Jadwal Sesi</p>
+                            <p id="cardPreviewSession" class="font-bold text-slate-900">Sesi 1 (07.30 - 09.30 WIB)</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-amber-800">Mata Pelajaran</p>
+                            <p id="cardPreviewSubject" class="font-bold text-slate-900">Bahasa Indonesia & Literasi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-200 no-print">
+                <button type="button" onclick="printSampleCard()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Cetak Kartu Login
+                </button>
+                <button type="button" onclick="fillFormFromSampleCard()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition shadow">
+                    Isikan Otomatis ke Form Login
+                </button>
             </div>
         </div>
     </div>
@@ -116,7 +218,7 @@
     </div>
 
     <!-- ==================== HEADER UTAMA ==================== -->
-    <header class="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#0284c7] text-white shadow-md sticky top-0 z-40 border-b-4 border-yellow-400">
+    <header id="appHeader" class="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#0284c7] text-white shadow-md sticky top-0 z-40 border-b-4 border-yellow-400">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <div id="schoolLogoContainer" class="w-12 h-14 sm:w-14 sm:h-16 shrink-0 drop-shadow-md">
@@ -156,7 +258,7 @@
                         <span class="hidden sm:inline-block bg-yellow-400 text-slate-950 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded">FULLSCREEN KIOSK</span>
                     </div>
                     <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight mt-0.5">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h1>
-                    <p class="text-[11px] sm:text-xs text-blue-100">Tryout Tes Kemampuan Akademik (TKA) Literasi Teks Panjang</p>
+                    <p id="headerSubtitle" class="text-[11px] sm:text-xs text-blue-100">Tryout Tes Kemampuan Akademik (TKA) Literasi Teks Panjang</p>
                 </div>
             </div>
 
@@ -166,8 +268,8 @@
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
                     </div>
                     <div class="text-left">
-                        <p id="headerStudentName" class="text-xs font-bold text-white truncate max-w-[140px]">Peserta Ujian</p>
-                        <p id="headerStudentClass" class="text-[10px] text-blue-200">Kelas IX</p>
+                        <p id="headerStudentName" class="text-xs font-bold text-white truncate max-w-[165px]">Peserta Ujian</p>
+                        <p id="headerStudentClass" class="text-[10px] text-blue-200 truncate max-w-[185px]">Kelas IX</p>
                     </div>
                 </div>
                 <button id="lockScreenBtn" onclick="manualLockOrRestoreFullscreen()" title="Kunci Layar / Pulihkan Fullscreen" class="hidden sm:inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow transition">
@@ -187,9 +289,9 @@
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: HALAMAN LOGIN PESERTA ==================== -->
+    <!-- ==================== VIEW 1: HALAMAN LOGIN & KONFIRMASI KARTU LOGIN TKA ==================== -->
     <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <div class="lg:col-span-5 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white p-6 sm:p-8 flex flex-col justify-between">
                 <div>
                     <div class="inline-flex items-center gap-2 bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold mb-4">
@@ -197,7 +299,7 @@
                         LAYAR PENUH TANPA NAVIGASI
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold mb-3 leading-snug">Struktur Pelaksanaan Tryout TKA</h2>
-                    <p class="text-xs sm:text-sm text-blue-200 mb-5">Ujian berjalan dalam mode layar penuh sampai selesai tanpa navigasi keluar:</p>
+                    <p class="text-xs sm:text-sm text-blue-200 mb-5">Ujian berjalan dalam mode layar penuh sampai selesai sesuai jadwal sesi pada Kartu Login TKA:</p>
 
                     <div class="space-y-3 text-xs sm:text-sm">
                         <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
@@ -227,55 +329,182 @@
                 <div class="mt-6 pt-4 border-t border-white/15 text-xs text-red-200 bg-red-950/40 p-3 rounded-xl border border-red-500/30">
                     <p class="font-bold text-red-300 mb-1">⚠ Aturan Keamanan Layar Penuh:</p>
                     <ul class="list-disc list-inside space-y-1 text-[11px]">
-                        <li>Saat tombol mulai ditekan, layar langsung masuk <strong>Fullscreen</strong> menyembunyikan tab &amp; bilah alamat.</li>
-                        <li>Navigasi mundur/maju browser diblokir dan keluar layar penuh akan mengunci ujian.</li>
-                        <li>Maksimal <strong>3x pelanggaran</strong> sebelum ujian dikunci hingga token pengawas dimasukkan.</li>
+                        <li>Siapkan <strong>Kartu Login TKA</strong> untuk mencocokkan identitas, username, password, ID proktor/ruang, dan sesi.</li>
+                        <li>Urutan soal dan pilihan jawaban diacak otomatis untuk setiap sesi peserta.</li>
+                        <li>Progres tersimpan otomatis dan ujian dikunci hingga token pengawas dimasukkan jika melampaui <strong>3x pelanggaran</strong>.</li>
                     </ul>
                 </div>
             </div>
 
             <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
-                <div class="mb-6">
-                    <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Login Peserta Ujian Layar Penuh</h3>
-                    <p class="text-xs sm:text-sm text-slate-500">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</p>
+                <!-- STEP A: FORM INPUT DATA KARTU LOGIN TKA -->
+                <div id="loginFormStep">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-5">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Login Kartu Peserta TKA</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Masukkan data sesuai yang tertera pada Kartu Login TKA Anda</p>
+                        </div>
+                        <button type="button" onclick="openSampleCardModal()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+                            Lihat Contoh Kartu Login
+                        </button>
+                    </div>
+
+                    <form id="loginForm" onsubmit="handleVerifyLoginCard(event)" class="space-y-4">
+                        <!-- Bagian 1: Identitas Peserta -->
+                        <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                                1. Identitas Peserta
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-7">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap Peserta</label>
+                                    <input type="text" id="inputName" required placeholder="Contoh: Ahmad Fauzi Ramadhan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">NISN</label>
+                                    <input type="text" id="inputNisn" required placeholder="10 digit NISN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono font-semibold transition">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Tempat Lahir</label>
+                                    <input type="text" id="inputBirthPlace" required placeholder="Contoh: Lamongan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Lahir</label>
+                                    <input type="date" id="inputBirthDate" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Kelas</label>
+                                    <select id="inputClass" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-white transition">
+                                        <option value="IXA" selected>Kelas IXA</option>
+                                        <option value="IXB">Kelas IXB</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian 2: Kredensial Masuk -->
+                        <div class="bg-blue-50/50 border border-blue-200/80 rounded-xl p-3.5 space-y-3">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                                2. Kredensial Masuk Peserta
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Username Peserta</label>
+                                    <input type="text" id="inputUsername" required placeholder="Contoh: P05090453001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono font-bold uppercase transition">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Password Peserta</label>
+                                    <div class="relative">
+                                        <input type="password" id="inputPassword" required placeholder="Masukkan password kartu" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono font-bold transition">
+                                        <button type="button" onclick="togglePasswordVisibility()" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-2.5 flex items-center text-slate-500 hover:text-slate-800 text-xs font-bold">
+                                            <span id="togglePassIcon">👁</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian 3: Informasi Pelaksanaan -->
+                        <div class="bg-amber-50/50 border border-amber-200/80 rounded-xl p-3.5 space-y-3">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                3. Informasi Pelaksanaan
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">ID Proktor / Ruang</label>
+                                    <input type="text" id="inputProctorRoom" required placeholder="Contoh: PROKTOR-01 / LAB-1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm font-semibold uppercase transition">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Jadwal Sesi</label>
+                                    <select id="inputSession" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm font-semibold transition">
+                                        <option value="Sesi 1 (07.30 - 09.30 WIB)" selected>Sesi 1 (07.30 - 09.30 WIB)</option>
+                                        <option value="Sesi 2 (10.00 - 12.00 WIB)">Sesi 2 (10.00 - 12.00 WIB)</option>
+                                        <option value="Sesi 3 (13.00 - 15.00 WIB)">Sesi 3 (13.00 - 15.00 WIB)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Mata Pelajaran</label>
+                                    <select id="inputSubject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm font-semibold transition">
+                                        <option value="Bahasa Indonesia & Literasi" selected>Bahasa Indonesia & Literasi</option>
+                                        <option value="TKA Literasi Teks Panjang">TKA Literasi Teks Panjang</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="loginFormError" class="hidden text-xs text-red-600 font-semibold bg-red-50 border border-red-200 rounded-xl px-3.5 py-2"></p>
+
+                        <div class="pt-1">
+                            <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                                <span>VERIFIKASI DATA KARTU LOGIN</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
-                <form id="loginForm" onsubmit="handleStartExam(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lengkap Peserta</label>
-                        <input type="text" id="inputName" required placeholder="Contoh: Ahmad Fauzi Ramadhan" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- STEP B: KONFIRMASI DATA PESERTA & INPUT TOKEN UJIAN -->
+                <div id="confirmDataStep" class="hidden space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">NISN / Nomor Peserta</label>
-                            <input type="text" id="inputNisn" required placeholder="Contoh: 0091234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Data Terverifikasi</span>
+                            <h3 class="text-xl font-extrabold text-slate-900 mt-1">Konfirmasi Data Peserta TKA</h3>
+                            <p class="text-xs text-slate-500">Pastikan seluruh rincian sesuai dengan Kartu Login TKA Anda sebelum memasukkan Token Ujian.</p>
                         </div>
+                        <button type="button" onclick="backToLoginForm()" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">
+                            ← Ubah Data
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
+                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Nama Peserta</span>
+                            <span id="confName" class="font-extrabold text-slate-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">NISN / Username</span>
+                            <span id="confNisnUser" class="font-mono font-bold text-slate-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Tempat, Tanggal Lahir</span>
+                            <span id="confBirth" class="font-bold text-slate-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Kelas / ID Proktor & Ruang</span>
+                            <span id="confClassRoom" class="font-bold text-slate-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                            <span class="text-slate-500">Jadwal Sesi</span>
+                            <span id="confSession" class="font-bold text-blue-800 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <span class="text-slate-500">Mata Pelajaran</span>
+                            <span id="confSubject" class="font-extrabold text-emerald-700 text-right">-</span>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleStartExam(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kelas</label>
-                            <select id="inputClass" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-white transition">
-                                <option value="9A" selected>Kelas IXA</option>
-                                <option value="9B">Kelas IXB</option>
-                            </select>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Token Ujian Aktif</label>
+                                <span class="text-[11px] font-semibold text-slate-500">Diumumkan oleh proktor / pengawas ruang</span>
+                            </div>
+                            <input type="text" id="inputToken" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border-2 border-blue-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-base font-extrabold tracking-widest uppercase bg-blue-50/30 text-center transition">
+                            <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1.5">Token ujian tidak valid! Silakan periksa kembali token yang dirilis pengawas ruang.</p>
                         </div>
-                    </div>
 
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Token Ujian</label>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Token Aktif: <strong>TKA2026</strong></span>
-                        </div>
-                        <input type="text" id="inputToken" value="TKA2026" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
-                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Gunakan token: TKA2026</p>
-                    </div>
-
-                    <div class="pt-2">
-                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                             BUKA LAYAR PENUH & MULAI UJIAN
                         </button>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
     </main>
@@ -283,7 +512,7 @@
     <!-- ==================== VIEW 2: ANTARMUKA UTAMA UJIAN CBT ==================== -->
     <div id="examView" class="hidden flex-1 flex flex-col overflow-y-auto">
         <div class="bg-white border-b border-slate-200 shadow-sm px-3 sm:px-6 py-2.5">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                 <div class="flex items-center gap-2 sm:gap-3">
                     <span id="stageBadge" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-800 font-extrabold text-xs sm:text-sm">
                         TAHAP 1: LATIHAN SOAL
@@ -293,9 +522,9 @@
                     </span>
                 </div>
 
-                <div class="flex items-center gap-3 sm:gap-4 ml-auto">
-                    <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
-                        <span class="text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
+                <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+                    <div class="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+                        <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
                         <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-2 py-0.5 rounded text-xs font-bold hover:bg-white transition">A-</button>
                         <button onclick="setFontSize('base')" id="fontBtn-base" class="px-2 py-0.5 rounded text-sm font-bold bg-white shadow-sm text-blue-700 transition">A</button>
                         <button onclick="setFontSize('lg')" id="fontBtn-lg" class="px-2 py-0.5 rounded text-base font-bold hover:bg-white transition">A+</button>
@@ -407,7 +636,7 @@
                 <div>
                     <span class="bg-emerald-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Sertifikat & Rekap Hasil Tryout</span>
                     <h2 class="text-xl sm:text-3xl font-extrabold mt-2">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h2>
-                    <p class="text-xs sm:text-sm text-blue-100">Laporan Hasil Tryout TKA Bahasa Indonesia & Literasi Teks Panjang</p>
+                    <p id="resSubjectHeader" class="text-xs sm:text-sm text-blue-100">Laporan Hasil Tryout TKA Bahasa Indonesia & Literasi Teks Panjang</p>
                 </div>
                 <div class="text-center sm:text-right bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-3 rounded-2xl shrink-0">
                     <p class="text-xs uppercase tracking-wider text-blue-200">Skor Literasi TKA</p>
@@ -418,32 +647,43 @@
 
             <div class="p-6 sm:p-8 space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                    <div class="space-y-2 text-sm">
-                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
                             <span class="text-slate-500">Nama Peserta:</span>
-                            <span id="resName" class="font-bold text-slate-900">-</span>
+                            <span id="resName" class="font-bold text-slate-900 text-right">-</span>
                         </div>
-                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
-                            <span class="text-slate-500">NISN / No. Peserta:</span>
-                            <span id="resNisn" class="font-bold text-slate-900">-</span>
+                        <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">NISN / Username:</span>
+                            <span id="resNisn" class="font-mono font-bold text-slate-900 text-right">-</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">Tempat, Tanggal Lahir:</span>
+                            <span id="resBirth" class="font-bold text-slate-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
                             <span class="text-slate-500">Kelas:</span>
-                            <span id="resClass" class="font-bold text-slate-900">-</span>
+                            <span id="resClass" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                     </div>
-                    <div class="space-y-2 text-sm">
-                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">ID Proktor / Ruang:</span>
+                            <span id="resProctorRoom" class="font-bold text-slate-900 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
+                            <span class="text-slate-500">Jadwal Sesi & Mapel:</span>
+                            <span id="resSessionSubject" class="font-bold text-blue-800 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
                             <span class="text-slate-500">Waktu Selesai:</span>
-                            <span id="resTimestamp" class="font-bold text-slate-900">-</span>
+                            <span id="resTimestamp" class="font-bold text-slate-900 text-right">-</span>
                         </div>
-                        <div class="flex justify-between border-b border-slate-200 pb-1.5">
-                            <span class="text-slate-500">Integritas Layar Penuh:</span>
-                            <span id="resViolations" class="font-bold text-emerald-700">0 Pelanggaran</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Predikat Karakter:</span>
-                            <span id="resCharacterBadge" class="font-bold text-blue-700">Sangat Baik</span>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500">Integritas & Karakter:</span>
+                            <span class="text-right font-bold">
+                                <span id="resViolations" class="text-emerald-700">0 Pelanggaran</span> •
+                                <span id="resCharacterBadge" class="text-blue-700">Sangat Baik</span>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -810,7 +1050,7 @@
                 domain: 'Kebahasaan: Kalimat Efektif',
                 passageTitle: 'Latihan Kalimat Efektif',
                 passage: `Kalimat yang efektif menyampaikan gagasan secara jelas, logis, hemat kata, dan sesuai kaidah bahasa sehingga tidak menimbulkan tafsir ganda.`,
-                text: 'Benar atau Salah: "Kalimat \'Para siswa-siswi sekalian dimohon untuk segera masuk ke ruang aula\' sudah termasuk kalimat efektif karena menggunakan kata sapaan lengkap."',
+                text: 'Benar atau Salah: "Kalimat 'Para siswa-siswi sekalian dimohon untuk segera masuk ke ruang aula' sudah termasuk kalimat efektif karena menggunakan kata sapaan lengkap."',
                 options: ['Benar', 'Salah'],
                 correct: 1,
                 explanation: 'Salah. Kalimat tersebut boros dan jamak ganda ("para siswa-siswi sekalian"). Cukup gunakan "Para siswa dimohon segera masuk ke ruang aula."'
@@ -906,7 +1146,7 @@
                 domain: 'Kebahasaan: Tanda Baca & Ejaan',
                 passageTitle: 'Kaidah Penulisan',
                 passage: `Dalam penulisan kalimat langsung, tanda petik ganda ("...") mengapit petikan langsung dari pembicaraan, dan tanda baca akhir kalimat diletakkan di dalam tanda petik jika bagian tersebut merupakan satu kalimat utuh.`,
-                text: 'Benar atau Salah: "Penulisan \'Besok pagi kita mulai kerja bakti,\' kata ketua kelas, sudah menggunakan tanda baca petik dan koma yang tepat."',
+                text: 'Benar atau Salah: "Penulisan 'Besok pagi kita mulai kerja bakti,' kata ketua kelas, sudah menggunakan tanda baca petik dan koma yang tepat."',
                 options: ['Benar', 'Salah'],
                 correct: 0,
                 explanation: 'Benar. Petikan langsung diikuti tanda koma di dalam tanda petik sebelum ujaran pengiring "kata ketua kelas".'
@@ -930,7 +1170,7 @@
                 text: 'Ajakan utama pembicara dalam cuplikan pidato tersebut adalah ....',
                 options: [
                     'Menghindari seluruh bentuk komunikasi daring agar tidak salah paham',
-                    'Membiasakan membaca teliti, mengecek kebenarannya sumber, dan berpendapat santun',
+                    'Membiasakan membaca teliti, mengecek kebenaran sumber, dan berpendapat santun',
                     'Mengutamakan kecepatan menyebarkan kabar daripada memeriksa isinya',
                     'Membatasi kegiatan membaca hanya pada buku cetak lama'
                 ],
@@ -994,7 +1234,7 @@
                 text: 'Simpulan yang paling tepat mewakili isi paragraf tersebut adalah ....',
                 options: [
                     'Literasi hanya dibutuhkan saat menghadapi ujian tertulis di sekolah',
-                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan bertindak bijak',
+                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan mengolah informasi secara bermanfaat',
                     'Teks narasi jauh lebih penting dipelajari daripada teks laporan dan argumen',
                     'Membaca baris demi baris sudah cukup tanpa perlu menilai keandalan informasi'
                 ],
@@ -1031,32 +1271,319 @@
             { id: 'K15', dimension: 'Beriman, Bertakwa & Berakhlak Mulia', text: 'Saya bertanggung jawab atas tindakan yang saya lakukan dan bersedia mengakui kesalahan apabila keliru.' }
         ];
 
-        // ==================== 2. STATE APLIKASI ====================
+        // ==================== 2. PENGACAKAN & PENYIMPANAN LOKAL ====================
+        const STORAGE_KEY = 'cbt_tka_smp453_session_v3';
+        const EXAM_TOKEN = 'TKA2026';
+        const PROCTOR_TOKEN = 'SMP453';
+        const PROCTOR_PIN = '4530';
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareRandomizedQuestions(rawList, shuffleOptions = true) {
+            const shuffledQuestions = shuffleArray(rawList);
+            return shuffledQuestions.map((q) => {
+                const cloned = JSON.parse(JSON.stringify(q));
+                if (!shuffleOptions || !Array.isArray(cloned.options) || cloned.type === 'truefalse') {
+                    return cloned;
+                }
+                const indexedOpts = cloned.options.map((text, origIdx) => ({ text, origIdx }));
+                const shuffledOpts = shuffleArray(indexedOpts);
+                cloned.options = shuffledOpts.map(o => o.text);
+
+                if (cloned.type === 'single') {
+                    cloned.correct = shuffledOpts.findIndex(o => o.origIdx === q.correct);
+                } else if (cloned.type === 'multiple' && Array.isArray(q.correct)) {
+                    cloned.correct = q.correct
+                        .map(origIdx => shuffledOpts.findIndex(o => o.origIdx === origIdx))
+                        .sort((a, b) => a - b);
+                }
+                return cloned;
+            });
+        }
+
         const state = {
-            student: { name: '', nisn: '', className: '' },
+            student: {
+                name: '',
+                nisn: '',
+                birthPlace: '',
+                birthDate: '',
+                className: '',
+                username: '',
+                proctorRoom: '',
+                session: '',
+                subject: ''
+            },
             isExamActive: false,
             isLockedByViolation: false,
             isAlarmMuted: false,
             violations: 0,
             maxViolations: 3,
-            proctorPin: '4530',
+            proctorPin: PROCTOR_PIN,
             currentStage: 1,
             currentQIndex: 0,
             timeRemaining: 600,
             timerInterval: null,
             wakeLock: null,
             fontSize: 'base',
+            questionsByStage: {
+                1: stage1Questions,
+                2: stage2Questions,
+                3: characterQuestions
+            },
             answers: { 1: {}, 2: {}, 3: {} },
             doubts: { 1: {}, 2: {}, 3: {} }
         };
 
         const stageConfig = {
-            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, questions: stage1Questions, badgeClass: 'bg-emerald-100 text-emerald-800' },
-            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, questions: stage2Questions, badgeClass: 'bg-blue-100 text-blue-800' },
-            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, questions: characterQuestions, badgeClass: 'bg-purple-100 text-purple-800' }
+            1: { title: 'TAHAP 1: LATIHAN (10 MENIT)', duration: 10 * 60, badgeClass: 'bg-emerald-100 text-emerald-800' },
+            2: { title: 'TAHAP 2: BAHASA INDONESIA & LITERASI (75 MENIT)', duration: 75 * 60, badgeClass: 'bg-blue-100 text-blue-800' },
+            3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, badgeClass: 'bg-purple-100 text-purple-800' }
         };
 
-        // ==================== 3. AUDIO ALARM & WAKE LOCK ====================
+        function formatBirthDateIndo(isoDate) {
+            if (!isoDate) return '-';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const year = parts[0];
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+            return `${day} ${months[monthIdx] || parts[1]} ${year}`;
+        }
+
+        function formatBirthFull(student) {
+            const place = (student.birthPlace || '').trim();
+            const dateStr = formatBirthDateIndo(student.birthDate);
+            if (!place) return dateStr;
+            return `${place}, ${dateStr}`;
+        }
+
+        function getStageQuestions(stageNum) {
+            return state.questionsByStage[stageNum] || [];
+        }
+
+        function saveSessionToStorage() {
+            if (!state.isExamActive) return;
+            try {
+                const payload = {
+                    student: state.student,
+                    isExamActive: state.isExamActive,
+                    isLockedByViolation: state.isLockedByViolation,
+                    violations: state.violations,
+                    currentStage: state.currentStage,
+                    currentQIndex: state.currentQIndex,
+                    timeRemaining: state.timeRemaining,
+                    fontSize: state.fontSize,
+                    questionsByStage: state.questionsByStage,
+                    answers: state.answers,
+                    doubts: state.doubts,
+                    savedAt: Date.now()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function clearSessionStorage() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+        }
+
+        function applyStudentHeaderUI() {
+            const s = state.student;
+            document.getElementById('headerStudentName').textContent = `${s.name} (${s.username})`;
+            document.getElementById('headerStudentClass').textContent = `${s.className} • ${s.proctorRoom}`;
+            document.getElementById('headerSubtitle').textContent = `${s.subject} • ${s.session}`;
+            document.getElementById('headerStudentBadge').classList.remove('hidden');
+            document.getElementById('lockScreenBtn').classList.remove('hidden');
+        }
+
+        function restoreSessionFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const saved = JSON.parse(raw);
+                if (!saved || !saved.isExamActive || !saved.student?.name) return false;
+
+                state.student = saved.student;
+                state.isExamActive = true;
+                state.isLockedByViolation = !!saved.isLockedByViolation;
+                state.violations = Number(saved.violations) || 0;
+                state.currentStage = Number(saved.currentStage) || 1;
+                state.currentQIndex = Number(saved.currentQIndex) || 0;
+                state.timeRemaining = Math.max(5, Number(saved.timeRemaining) || stageConfig[state.currentStage].duration);
+                state.fontSize = saved.fontSize || 'base';
+                if (saved.questionsByStage) state.questionsByStage = saved.questionsByStage;
+                if (saved.answers) state.answers = saved.answers;
+                if (saved.doubts) state.doubts = saved.doubts;
+
+                applyStudentHeaderUI();
+                updateViolationBadge();
+                enableKioskLock();
+
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('examView').classList.remove('hidden');
+
+                if (state.isLockedByViolation) {
+                    setElementHidden('securityModal', false);
+                    setElementHidden('resumeExamBox', true);
+                    setElementHidden('proctorUnlockBox', false);
+                }
+
+                setFontSize(state.fontSize, false);
+                startStage(state.currentStage, true);
+                return true;
+            } catch (e) {
+                clearSessionStorage();
+                return false;
+            }
+        }
+
+        // ==================== 3. KARTU LOGIN TKA & VERIFIKASI BIODATA ====================
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('inputPassword');
+            const icon = document.getElementById('togglePassIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                passInput.type = 'password';
+                icon.textContent = '👁';
+            }
+        }
+
+        function openSampleCardModal() {
+            const nameVal = document.getElementById('inputName').value.trim();
+            const nisnVal = document.getElementById('inputNisn').value.trim();
+            const placeVal = document.getElementById('inputBirthPlace').value.trim();
+            const dateVal = document.getElementById('inputBirthDate').value;
+            const classVal = document.getElementById('inputClass').value;
+            const userVal = document.getElementById('inputUsername').value.trim().toUpperCase();
+            const passVal = document.getElementById('inputPassword').value.trim();
+            const proctorVal = document.getElementById('inputProctorRoom').value.trim().toUpperCase();
+            const sessionVal = document.getElementById('inputSession').value;
+            const subjectVal = document.getElementById('inputSubject').value;
+
+            document.getElementById('cardPreviewName').textContent = (nameVal || 'AHMAD FAUZI RAMADHAN').toUpperCase();
+            document.getElementById('cardPreviewNisn').textContent = nisnVal || '0098453101';
+            document.getElementById('cardPreviewBirth').textContent = (placeVal || dateVal)
+                ? `${placeVal || 'Lamongan'}, ${formatBirthDateIndo(dateVal || '2011-05-14')}`
+                : 'Lamongan, 14 Mei 2011';
+            document.getElementById('cardPreviewClass').textContent = `Kelas ${classVal || 'IXA'}`;
+            document.getElementById('cardPreviewUser').textContent = userVal || 'P05090453001';
+            document.getElementById('cardPreviewPass').textContent = passVal || '45309A*';
+            document.getElementById('cardPreviewProctor').textContent = proctorVal || 'PROKTOR-01 / LAB-KOMP 1';
+            document.getElementById('cardPreviewSession').textContent = sessionVal;
+            document.getElementById('cardPreviewSubject').textContent = subjectVal;
+
+            document.getElementById('sampleCardModal').classList.remove('hidden');
+        }
+
+        function closeSampleCardModal() {
+            document.body.classList.remove('printing-card');
+            document.getElementById('sampleCardModal').classList.add('hidden');
+        }
+
+        function fillFormFromSampleCard() {
+            if (!document.getElementById('inputName').value.trim()) {
+                document.getElementById('inputName').value = 'Ahmad Fauzi Ramadhan';
+            }
+            if (!document.getElementById('inputNisn').value.trim()) {
+                document.getElementById('inputNisn').value = '0098453101';
+            }
+            if (!document.getElementById('inputBirthPlace').value.trim()) {
+                document.getElementById('inputBirthPlace').value = 'Lamongan';
+            }
+            if (!document.getElementById('inputBirthDate').value) {
+                document.getElementById('inputBirthDate').value = '2011-05-14';
+            }
+            if (!document.getElementById('inputUsername').value.trim()) {
+                document.getElementById('inputUsername').value = 'P05090453001';
+            }
+            if (!document.getElementById('inputPassword').value.trim()) {
+                document.getElementById('inputPassword').value = '45309A*';
+            }
+            if (!document.getElementById('inputProctorRoom').value.trim()) {
+                document.getElementById('inputProctorRoom').value = 'PROKTOR-01 / LAB-KOMP 1';
+            }
+            closeSampleCardModal();
+        }
+
+        function printSampleCard() {
+            document.body.classList.add('printing-card');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-card');
+            }, 300);
+        }
+
+        function handleVerifyLoginCard(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('loginFormError');
+
+            const name = document.getElementById('inputName').value.trim();
+            const nisn = document.getElementById('inputNisn').value.trim();
+            const birthPlace = document.getElementById('inputBirthPlace').value.trim();
+            const birthDate = document.getElementById('inputBirthDate').value;
+            const className = document.getElementById('inputClass').value;
+            const username = document.getElementById('inputUsername').value.trim().toUpperCase();
+            const password = document.getElementById('inputPassword').value.trim();
+            const proctorRoom = document.getElementById('inputProctorRoom').value.trim().toUpperCase();
+            const session = document.getElementById('inputSession').value;
+            const subject = document.getElementById('inputSubject').value;
+
+            if (nisn.length < 6) {
+                errEl.textContent = 'NISN minimal terdiri dari 6 digit angka sesuai Kartu Login TKA.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (username.length < 4 || password.length < 4) {
+                errEl.textContent = 'Username dan Password minimal 4 karakter sesuai kredensial pada Kartu Login TKA.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            state.student = {
+                name,
+                nisn,
+                birthPlace,
+                birthDate,
+                className,
+                username,
+                proctorRoom,
+                session,
+                subject
+            };
+
+            document.getElementById('confName').textContent = name.toUpperCase();
+            document.getElementById('confNisnUser').textContent = `${nisn} / ${username}`;
+            document.getElementById('confBirth').textContent = formatBirthFull(state.student);
+            document.getElementById('confClassRoom').textContent = `Kelas ${className} • ${proctorRoom}`;
+            document.getElementById('confSession').textContent = session;
+            document.getElementById('confSubject').textContent = subject;
+
+            document.getElementById('loginTokenError').classList.add('hidden');
+            document.getElementById('loginFormStep').classList.add('hidden');
+            document.getElementById('confirmDataStep').classList.remove('hidden');
+        }
+
+        function backToLoginForm() {
+            document.getElementById('confirmDataStep').classList.add('hidden');
+            document.getElementById('loginFormStep').classList.remove('hidden');
+        }
+
+        // ==================== 4. AUDIO ALARM & WAKE LOCK ====================
         function toggleAlarmMute() {
             state.isAlarmMuted = !state.isAlarmMuted;
             const iconEl = document.getElementById('muteAlarmIcon');
@@ -1110,7 +1637,7 @@
             } catch (e) {}
         }
 
-        // ==================== 4. LAYAR PENUH & BLOKIR NAVIGASI HINGGA SELESAI ====================
+        // ==================== 5. LAYAR PENUH & BLOKIR NAVIGASI HINGGA SELESAI ====================
         function enterFullscreen() {
             const elem = document.documentElement;
             if (typeof elem.requestFullscreen === 'function') {
@@ -1129,679 +1656,6 @@
             document.body.classList.add('exam-kiosk-active');
             try {
                 history.pushState({ examLocked: true }, '', location.href);
-            } catch (e) {}
-        }
-
-        function disableKioskLock() {
-            document.body.classList.remove('exam-kiosk-active');
-            releaseScreenWakeLock();
-        }
-
-        function manualLockOrRestoreFullscreen() {
-            if (!document.fullscreenElement) {
-                enterFullscreen();
-                return;
-            }
-            showCustomDialog(
-                'Layar Penuh Aktif',
-                'Halaman sedang dibuka dalam mode layar penuh tanpa navigasi hingga ujian selesai.',
-                null,
-                false
-            );
-        }
-
-        function setElementHidden(elementId, isHidden) {
-            const el = document.getElementById(elementId);
-            if (el) el.classList.toggle('hidden', isHidden);
-        }
-
-        function updateViolationBadge() {
-            const badge = document.getElementById('sidebarViolationBadge');
-            if (!badge) return;
-            if (state.violations > 0) {
-                badge.textContent = `${state.violations} / ${state.maxViolations}`;
-                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
-            } else {
-                badge.textContent = `0 / ${state.maxViolations}`;
-                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            }
-        }
-
-        function triggerSecurityViolation(reasonText) {
-            if (!state.isExamActive) return;
-            state.violations += 1;
-            playWarningSiren();
-            updateViolationBadge();
-
-            const reasonEl = document.getElementById('violationReason');
-            if (reasonEl) reasonEl.textContent = reasonText;
-
-            const counterEl = document.getElementById('violationCounterText');
-            if (counterEl) counterEl.textContent = `Pelanggaran ke-${state.violations} dari Maksimal ${state.maxViolations}`;
-
-            setElementHidden('securityModal', false);
-
-            const isOverLimit = state.violations > state.maxViolations;
-            state.isLockedByViolation = isOverLimit;
-            setElementHidden('resumeExamBox', isOverLimit);
-            setElementHidden('proctorUnlockBox', !isOverLimit);
-        }
-
-        function resumeExamFullscreen() {
-            if (state.isLockedByViolation) return;
-            enterFullscreen();
-            setElementHidden('securityModal', true);
-        }
-
-        function unlockWithProctorToken() {
-            const tokenInput = document.getElementById('proctorTokenInput');
-            if (!tokenInput) return;
-            const enteredToken = tokenInput.value.trim().toUpperCase();
-            const validPin = typeof state.proctorPin === 'string' ? state.proctorPin.trim().toUpperCase() : '';
-            const defaultToken = 'SMP453';
-
-            if (enteredToken === defaultToken || (validPin && enteredToken === validPin)) {
-                state.isLockedByViolation = false;
-                state.violations = 0;
-                tokenInput.value = '';
-                updateViolationBadge();
-                setElementHidden('proctorUnlockBox', true);
-                setElementHidden('resumeExamBox', false);
-                setElementHidden('securityModal', true);
-                enterFullscreen();
-            } else {
-                const errEl = document.getElementById('proctorErrorMsg');
-                if (errEl) errEl.classList.remove('hidden');
-            }
-        }
-
-        // Blokir tombol Back / Forward browser selama ujian berlangsung
-        window.addEventListener('popstate', () => {
-            if (!state.isExamActive) return;
-            try {
-                history.pushState({ examLocked: true }, '', location.href);
-            } catch (e) {}
-            triggerSecurityViolation('Navigasi halaman (Back/Forward) diblokir! Tetap di layar penuh hingga ujian selesai.');
-        });
-
-        // Peringatan saat mencoba menutup atau me-refresh halaman selama ujian aktif
-        window.addEventListener('beforeunload', (e) => {
-            if (!state.isExamActive) return;
-            e.preventDefault();
-            e.returnValue = '';
-        });
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && state.isExamActive) {
-                triggerSecurityViolation('Anda terdeteksi meninggalkan halaman ujian (berpindah tab / membuka aplikasi atau jendela lain)!');
-            } else if (!document.hidden && state.isExamActive) {
-                requestScreenWakeLock();
-            }
-        });
-
-        window.addEventListener('blur', () => {
-            if (state.isExamActive && document.getElementById('securityModal').classList.contains('hidden')) {
-                triggerSecurityViolation('Fokus layar penuh hilang! Dilarang membuka tab pencarian, percakapan, atau jendela lain.');
-            }
-        });
-
-        document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement && state.isExamActive) {
-                triggerSecurityViolation('Mode Layar Penuh ditutup! Ujian tetap terkunci sampai selesai dikerjakan.');
-            }
-        });
-
-        document.addEventListener('contextmenu', (e) => {
-            if (state.isExamActive) e.preventDefault();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (!state.isExamActive) return;
-            const forbiddenKeys = ['F12', 'PrintScreen', 'F11'];
-            if (forbiddenKeys.includes(e.key)) {
-                e.preventDefault();
-                triggerSecurityViolation(`Tombol sistem (${e.key}) diblokir hingga ujian selesai!`);
-                return;
-            }
-            if (e.ctrlKey || e.metaKey || e.altKey) {
-                const key = e.key.toLowerCase();
-                if (['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w', 'tab', 'i', 'j', 'l', 'k', 'f', 'r'].includes(key)) {
-                    e.preventDefault();
-                    triggerSecurityViolation('Pintasan navigasi, tab, atau pencarian diblokir selama ujian berlangsung!');
-                }
-            }
-        });
-
-        // ==================== 5. LOGIN, TIMER & MANAJEMEN TAHAPAN ====================
-        function handleStartExam(e) {
-            e.preventDefault();
-            const name = document.getElementById('inputName').value.trim();
-            const nisn = document.getElementById('inputNisn').value.trim();
-            const className = document.getElementById('inputClass').value;
-            const token = document.getElementById('inputToken').value.trim().toUpperCase();
-
-            if (token !== 'TKA2026') {
-                document.getElementById('loginTokenError').classList.remove('hidden');
-                return;
-            }
-
-            document.getElementById('loginTokenError').classList.add('hidden');
-            state.student = { name, nisn, className };
-
-            document.getElementById('headerStudentName').textContent = name;
-            document.getElementById('headerStudentClass').textContent = `Kelas ${className} • NISN: ${nisn}`;
-            document.getElementById('headerStudentBadge').classList.remove('hidden');
-            document.getElementById('lockScreenBtn').classList.remove('hidden');
-
-            state.isExamActive = true;
-            enableKioskLock();
-            enterFullscreen();
-
-            document.getElementById('loginView').classList.add('hidden');
-            document.getElementById('examView').classList.remove('hidden');
-
-            startStage(1);
-        }
-
-        function startStage(stageNum) {
-            state.currentStage = stageNum;
-            state.currentQIndex = 0;
-            const cfg = stageConfig[stageNum];
-            state.timeRemaining = cfg.duration;
-
-            const stageBadge = document.getElementById('stageBadge');
-            stageBadge.textContent = cfg.title;
-            stageBadge.className = `px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${cfg.badgeClass}`;
-            document.getElementById('totalQNumDisplay').textContent = cfg.questions.length;
-
-            clearInterval(state.timerInterval);
-            updateTimerUI();
-            state.timerInterval = setInterval(() => {
-                if (state.isLockedByViolation) return;
-                state.timeRemaining--;
-                updateTimerUI();
-
-                if (state.timeRemaining <= 0) {
-                    clearInterval(state.timerInterval);
-                    proceedToNextStageOrFinish(true);
-                }
-            }, 1000);
-
-            renderQuestion();
-            renderSidebarGrid();
-        }
-
-        function updateTimerUI() {
-            const mins = Math.floor(state.timeRemaining / 60);
-            const secs = state.timeRemaining % 60;
-            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            const timerEl = document.getElementById('timerDisplay');
-            const containerEl = document.getElementById('timerContainer');
-
-            timerEl.textContent = formatted;
-            if (state.timeRemaining < 120) {
-                timerEl.classList.remove('text-yellow-400');
-                timerEl.classList.add('text-red-400', 'animate-pulse');
-                containerEl.classList.replace('border-blue-500', 'border-red-500');
-            } else {
-                timerEl.classList.add('text-yellow-400');
-                timerEl.classList.remove('text-red-400', 'animate-pulse');
-                containerEl.classList.replace('border-red-500', 'border-blue-500');
-            }
-        }
-
-        function fastForwardStage() {
-            showCustomDialog(
-                'Mode Uji Cepat Pengawas',
-                `Selesaikan segera ${stageConfig[state.currentStage].title} dan lanjutkan ke tahap berikutnya?`,
-                () => proceedToNextStageOrFinish(false),
-                true
-            );
-        }
-
-        // ==================== 6. RENDER SOAL TEKS PANJANG ====================
-        function escapeHtmlAttr(str) {
-            return String(str).replace(/"/g, '&quot;');
-        }
-
-        function renderOptionsHtml(q, savedAns) {
-            if (q.type === 'single' || q.type === 'truefalse') {
-                const letters = ['A', 'B', 'C', 'D'];
-                return `<div class="space-y-2.5">` + q.options.map((opt, idx) => {
-                    const checked = savedAns === idx;
-                    return `
-                        <div onclick="selectSingleAnswer(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
-                            <span class="w-7 h-7 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 ${checked ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 border border-slate-300'}">
-                                ${q.type === 'truefalse' ? (idx === 0 ? 'B' : 'S') : letters[idx]}
-                            </span>
-                            <span class="font-medium text-slate-800">${opt}</span>
-                        </div>
-                    `;
-                }).join('') + `</div>`;
-            }
-
-            if (q.type === 'multiple') {
-                const currentArr = Array.isArray(savedAns) ? savedAns : [];
-                return `<div class="space-y-2.5">` + q.options.map((opt, idx) => {
-                    const checked = currentArr.includes(idx);
-                    return `
-                        <div onclick="toggleMultipleAnswer(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
-                            <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5 border-2 text-xs font-extrabold ${checked ? 'bg-blue-700 border-blue-700 text-white' : 'border-slate-400 bg-white'}">
-                                ${checked ? '✓' : ''}
-                            </span>
-                            <span class="font-medium text-slate-800">${opt}</span>
-                        </div>
-                    `;
-                }).join('') + `</div>`;
-            }
-
-            const val = savedAns || '';
-            return `
-                <div class="max-w-md">
-                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Ketik Jawaban Singkat Anda:</label>
-                    <input type="text" value="${escapeHtmlAttr(val)}" oninput="handleShortAnswer(this.value)" placeholder="Tulis jawaban di sini..." class="w-full px-4 py-3 rounded-xl border-2 border-blue-300 focus:border-blue-600 outline-none font-bold text-slate-900 bg-blue-50/30">
-                </div>
-            `;
-        }
-
-        function renderQuestion() {
-            const cfg = stageConfig[state.currentStage];
-            const q = cfg.questions[state.currentQIndex];
-            const savedAns = state.answers[state.currentStage][state.currentQIndex];
-            const isDoubt = !!state.doubts[state.currentStage][state.currentQIndex];
-
-            document.getElementById('currentQNumDisplay').textContent = state.currentQIndex + 1;
-            document.getElementById('doubtCheckbox').checked = isDoubt;
-
-            const container = document.getElementById('questionBodyContainer');
-            const fontClasses = { sm: 'text-sm', base: 'text-base', lg: 'text-lg' };
-            container.className = `p-5 sm:p-7 flex-1 leading-relaxed space-y-5 ${fontClasses[state.fontSize]}`;
-
-            if (state.currentStage === 3) {
-                document.getElementById('questionTypeBadge').textContent = 'Survei Karakter (Skala Sikap)';
-                document.getElementById('questionDomainBadge').textContent = `Dimensi: ${q.dimension}`;
-
-                const scales = [
-                    { val: 4, label: 'Sangat Sesuai', desc: 'Selalu sesuai dengan sikap dan kebiasaan saya' },
-                    { val: 3, label: 'Sesuai', desc: 'Sering sesuai dengan sikap saya sehari-hari' },
-                    { val: 2, label: 'Kurang Sesuai', desc: 'Jarang sesuai dengan sikap saya' },
-                    { val: 1, label: 'Tidak Sesuai', desc: 'Tidak sesuai dengan sikap saya' }
-                ];
-
-                container.innerHTML = `
-                    <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-4 sm:p-5 text-slate-800 font-medium">
-                        <p class="text-xs font-bold text-purple-700 uppercase mb-1">Pernyataan Karakter #${state.currentQIndex + 1} (${q.id})</p>
-                        <p class="whitespace-pre-line">"${q.text}"</p>
-                    </div>
-                    <div class="space-y-3 pt-2">
-                        ${scales.map(s => {
-                            const checked = savedAns === s.val;
-                            return `
-                                <label onclick="selectSingleAnswer(${s.val})" class="flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition ${checked ? 'border-purple-600 bg-purple-50 shadow-sm' : 'border-slate-200 hover:border-purple-300 hover:bg-slate-50'}">
-                                    <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${checked ? 'border-purple-600 bg-purple-600' : 'border-slate-400'}">
-                                        ${checked ? '<span class="w-2.5 h-2.5 rounded-full bg-white"></span>' : ''}
-                                    </span>
-                                    <div>
-                                        <p class="font-bold text-slate-900">${s.label}</p>
-                                        <p class="text-xs text-slate-500">${s.desc}</p>
-                                    </div>
-                                </label>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            } else {
-                const typeLabels = {
-                    single: 'Pilihan Ganda (Pilih 1 Jawaban)',
-                    multiple: 'Pilihan Ganda Kompleks (Pilih >1 Jawaban Benar)',
-                    truefalse: 'Pernyataan Benar / Salah',
-                    short: 'Isian Singkat'
-                };
-                document.getElementById('questionTypeBadge').textContent = typeLabels[q.type];
-                document.getElementById('questionDomainBadge').textContent = q.domain;
-
-                const hasLongPassage = Boolean(q.passage && q.passage.length > 160);
-                const visualHtml = q.svg ? `<div class="my-3">${q.svg}</div>` : '';
-
-                if (hasLongPassage) {
-                    container.innerHTML = `
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                            <div class="md:col-span-6 bg-amber-50/50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 passage-box shadow-inner">
-                                <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-amber-200">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Teks Bacaan</span>
-                                    <span class="text-[10px] font-semibold text-amber-700">Gulir ke bawah untuk membaca penuh</span>
-                                </div>
-                                ${q.passageTitle ? `<h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-2.5">${q.passageTitle}</h4>` : ''}
-                                <div class="text-slate-800 whitespace-pre-line leading-relaxed">${q.passage}</div>
-                                ${visualHtml}
-                            </div>
-                            <div class="md:col-span-6 space-y-4">
-                                <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
-                                ${renderOptionsHtml(q, savedAns)}
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    container.innerHTML = `
-                        ${q.passage ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 whitespace-pre-line">${q.passageTitle ? `<p class="font-bold text-slate-900 mb-1.5">${q.passageTitle}</p>` : ''}${q.passage}</div>` : ''}
-                        ${visualHtml}
-                        <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
-                        ${renderOptionsHtml(q, savedAns)}
-                    `;
-                }
-            }
-
-            document.getElementById('prevBtn').disabled = state.currentQIndex === 0;
-            const isLast = state.currentQIndex === cfg.questions.length - 1;
-            if (isLast) {
-                document.getElementById('nextBtn').classList.add('hidden');
-                document.getElementById('finishStageBtn').classList.remove('hidden');
-            } else {
-                document.getElementById('nextBtn').classList.remove('hidden');
-                document.getElementById('finishStageBtn').classList.add('hidden');
-            }
-
-            renderSidebarGrid();
-        }
-
-        function selectSingleAnswer(val) {
-            state.answers[state.currentStage][state.currentQIndex] = val;
-            renderQuestion();
-        }
-
-        function toggleMultipleAnswer(idx) {
-            let arr = state.answers[state.currentStage][state.currentQIndex];
-            if (!Array.isArray(arr)) arr = [];
-            if (arr.includes(idx)) {
-                arr = arr.filter(i => i !== idx);
-            } else {
-                arr.push(idx);
-            }
-            if (arr.length === 0) {
-                delete state.answers[state.currentStage][state.currentQIndex];
-            } else {
-                state.answers[state.currentStage][state.currentQIndex] = arr.sort();
-            }
-            renderQuestion();
-        }
-
-        function handleShortAnswer(val) {
-            const trimmed = val.trim();
-            if (trimmed === '') {
-                delete state.answers[state.currentStage][state.currentQIndex];
-            } else {
-                state.answers[state.currentStage][state.currentQIndex] = trimmed;
-            }
-            renderSidebarGrid();
-        }
-
-        function toggleDoubt() {
-            const current = !!state.doubts[state.currentStage][state.currentQIndex];
-            state.doubts[state.currentStage][state.currentQIndex] = !current;
-            renderQuestion();
-        }
-
-        function navigateQuestion(step) {
-            const total = stageConfig[state.currentStage].questions.length;
-            const nextIdx = state.currentQIndex + step;
-            if (nextIdx >= 0 && nextIdx < total) {
-                state.currentQIndex = nextIdx;
-                renderQuestion();
-            }
-        }
-
-        function jumpToQuestion(idx) {
-            state.currentQIndex = idx;
-            renderQuestion();
-            if (window.innerWidth < 1024) {
-                toggleSidebarMobile(false);
-            }
-        }
-
-        function renderSidebarGrid() {
-            const grid = document.getElementById('questionGrid');
-            const total = stageConfig[state.currentStage].questions.length;
-            let html = '';
-
-            for (let i = 0; i < total; i++) {
-                const isCurrent = i === state.currentQIndex;
-                const isDoubt = !!state.doubts[state.currentStage][i];
-                const ans = state.answers[state.currentStage][i];
-                const isAnswered = ans !== undefined && ans !== '' && (!Array.isArray(ans) || ans.length > 0);
-
-                let btnClass = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
-                if (isCurrent) {
-                    btnClass = 'bg-blue-700 text-white border-blue-800 ring-2 ring-blue-300';
-                } else if (isDoubt) {
-                    btnClass = 'bg-amber-400 text-slate-950 border-amber-500';
-                } else if (isAnswered) {
-                    btnClass = 'bg-emerald-600 text-white border-emerald-700';
-                }
-
-                html += `
-                    <button onclick="jumpToQuestion(${i})" class="h-10 rounded-xl border font-extrabold text-xs transition flex items-center justify-center ${btnClass}">
-                        ${i + 1}
-                    </button>
-                `;
-            }
-            grid.innerHTML = html;
-        }
-
-        function toggleSidebarMobile(forceState) {
-            const sb = document.getElementById('questionSidebar');
-            if (typeof forceState === 'boolean') {
-                sb.classList.toggle('hidden', !forceState);
-            } else {
-                sb.classList.toggle('hidden');
-            }
-            if (!sb.classList.contains('hidden')) {
-                sb.classList.add('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
-            } else {
-                sb.classList.remove('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
-            }
-        }
-
-        function setFontSize(size) {
-            state.fontSize = size;
-            ['sm', 'base', 'lg'].forEach(s => {
-                const btn = document.getElementById(`fontBtn-${s}`);
-                if (s === size) {
-                    btn.classList.add('bg-white', 'shadow-sm', 'text-blue-700');
-                } else {
-                    btn.classList.remove('bg-white', 'shadow-sm', 'text-blue-700');
-                }
-            });
-            renderQuestion();
-        }
-
-        // ==================== 7. KONFIRMASI, RESET & HASIL ====================
-        function showCustomDialog(title, message, onConfirm, showCancel = true) {
-            document.getElementById('dialogTitle').textContent = title;
-            document.getElementById('dialogMessage').textContent = message;
-            const cancelBtn = document.getElementById('dialogCancelBtn');
-            const confirmBtn = document.getElementById('dialogConfirmBtn');
-
-            cancelBtn.classList.toggle('hidden', !showCancel);
-            confirmBtn.onclick = () => {
-                closeCustomDialog();
-                if (onConfirm) onConfirm();
-            };
-            document.getElementById('customDialog').classList.remove('hidden');
-        }
-
-        function closeCustomDialog() {
-            document.getElementById('customDialog').classList.add('hidden');
-        }
-
-        function openResetPinModal() {
-            document.getElementById('resetPinInput').value = '';
-            document.getElementById('resetPinError').classList.add('hidden');
-            document.getElementById('resetPinModal').classList.remove('hidden');
-        }
-
-        function closeResetPinModal() {
-            document.getElementById('resetPinModal').classList.add('hidden');
-        }
-
-        function confirmResetWithPin() {
-            const pin = document.getElementById('resetPinInput').value.trim();
-            if (pin === state.proctorPin || pin.toUpperCase() === 'SMP453') {
-                closeResetPinModal();
-                location.reload();
-            } else {
-                document.getElementById('resetPinError').classList.remove('hidden');
-            }
-        }
-
-  
-        function getSurveyPredicate(percentage) {
-            if (percentage <= 50) return 'Belum Memenuhi Standar';
-            if (percentage <= 75) return 'Cukup / Memenuhi Batas Minimum';
-            if (percentage <= 90) return 'Baik / Di Atas Rata-Rata';
-            return 'Sangat Memuaskan / Istimewa';
-        }
-
-        function confirmFinishStage() {
-            const total = stageConfig[state.currentStage].questions.length;
-            let answeredCount = 0;
-            for (let i = 0; i < total; i++) {
-                const ans = state.answers[state.currentStage][i];
-                if (ans !== undefined && ans !== '' && (!Array.isArray(ans) || ans.length > 0)) {
-                    answeredCount++;
-                }
-            }
-
-            const nextStageName = state.currentStage < 3
-                ? stageConfig[state.currentStage + 1].title
-                : 'Halaman Hasil & Rekapitulasi Akhir';
-
-            showCustomDialog(
-                'Konfirmasi Selesai Tahap',
-                `Anda telah menjawab ${answeredCount} dari ${total} soal pada tahap ini. Setelah dilanjutkan ke ${nextStageName}, Anda tidak dapat kembali ke soal tahap ini. Lanjutkan?`,
-                () => proceedToNextStageOrFinish(false),
-                true
-            );
-        }
-
-        function proceedToNextStageOrFinish(isAutoTimeout) {
-            clearInterval(state.timerInterval);
-            const totalStages = Object.keys(stageConfig).length;
-
-            if (state.currentStage < totalStages) {
-                const nextStage = state.currentStage + 1;
-                if (isAutoTimeout) {
-                    showCustomDialog(
-                        'Waktu Tahap Habis!',
-                        `Waktu untuk ${stageConfig[state.currentStage].title} telah habis. Sistem otomatis melanjutkan ke ${stageConfig[nextStage].title}.`,
-                        () => startStage(nextStage),
-                        false
-                    );
-                } else {
-                    startStage(nextStage);
-                }
-            } else {
-                finishEntireExam();
-            }
-        }
-
-        function checkQuestionCorrect(q, userAns) {
-            if (userAns === undefined || userAns === null || userAns === '') return false;
-            if (q.type === 'single' || q.type === 'truefalse') {
-                return userAns === q.correct;
-            }
-            if (q.type === 'multiple') {
-                if (!Array.isArray(userAns)) return false;
-                if (userAns.length !== q.correct.length) return false;
-                return q.correct.every((val, index) => val === userAns[index]);
-            }
-            if (q.type === 'short') {
-                return String(userAns).trim().toLowerCase() === String(q.correct).trim().toLowerCase();
-            }
-            return false;
-        }
-
-        function finishEntireExam() {
-            state.isExamActive = false;
-            state.isLockedByViolation = false;
-            clearInterval(state.timerInterval);
-            disableKioskLock();
-
-            const lockBtn = document.getElementById('lockScreenBtn');
-            if (lockBtn) lockBtn.classList.add('hidden');
-
-            if (document.fullscreenElement && document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
-            }
-
-            let stage1Correct = 0;
-            stage1Questions.forEach((q, idx) => {
-                if (checkQuestionCorrect(q, state.answers[1]?.[idx])) stage1Correct++;
-            });
-
-            let stage2Correct = 0;
-            let reviewHTML = '';
-            stage2Questions.forEach((q, idx) => {
-                const userAns = state.answers[2]?.[idx];
-                const isCorrect = checkQuestionCorrect(q, userAns);
-                if (isCorrect) stage2Correct++;
-
-                reviewHTML += `
-                    <div class="p-3.5 rounded-xl bg-white border ${isCorrect ? 'border-emerald-300' : 'border-red-300'} text-xs space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-extrabold px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
-                                Soal #${idx + 1} • ${isCorrect ? 'BENAR' : 'SALAH / KOSONG'}
-                            </span>
-                            <span class="text-slate-500 font-semibold">${q.domain}</span>
-                            ${q.passageTitle ? `<span class="text-amber-800 font-bold">• ${q.passageTitle}</span>` : ''}
-                        </div>
-                        <p class="text-slate-800 font-semibold">${q.text}</p>
-                        <p class="text-blue-800"><strong>Pembahasan:</strong> ${q.explanation}</p>
-                    </div>
-                `;
-            });
-
-            const literacyScore = Math.round((stage2Correct / stage2Questions.length) * 100);
-            let categoryText = 'Perlu Intervensi Khusus';
-            if (literacyScore >= 85) categoryText = 'Mahir (Sangat Baik)';
-            else if (literacyScore >= 70) categoryText = 'Cakap (Baik)';
-            else if (literacyScore >= 50) categoryText = 'Dasar (Cukup)';
-
-            let charTotalPoints = 0;
-            const maxCharPoints = characterQuestions.length * 4;
-            characterQuestions.forEach((_, idx) => {
-                const val = state.answers[3]?.[idx];
-                if (typeof val === 'number') charTotalPoints += val;
-            });
-            const charPercentage = Math.round((charTotalPoints / maxCharPoints) * 100);
-            const charPredicate = getSurveyPredicate(charPercentage);
-
-            document.getElementById('resName').textContent = state.student.name;
-            document.getElementById('resNisn').textContent = state.student.nisn;
-            document.getElementById('resClass').textContent = `Kelas ${state.student.className}`;
-            document.getElementById('resTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
-
-            const resViolEl = document.getElementById('resViolations');
-            resViolEl.textContent = `${state.violations} Pelanggaran Tercatat`;
-            resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700' : 'font-bold text-red-600';
-
-            document.getElementById('finalNumeracyScore').textContent = literacyScore;
-            document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${stage1Questions.length} Benar`;
-            document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${stage2Questions.length} Benar (${literacyScore}%)`;
-            document.getElementById('resStage2Category').textContent = `Kategori: ${categoryText}`;
-            document.getElementById('resCharacterScore').textContent = `${charPercentage}%`;
-            document.getElementById('resCharacterBadge').textContent = charPredicate;
-
-            document.getElementById('reviewListContainer').innerHTML = reviewHTML;
-
-            document.getElementById('examView').classList.add('hidden');
-            document.getElementById('resultView').classList.remove('hidden');
-            document.getElementById('securityStatusBadge').innerHTML = `<span class="text-xs font-bold text-emerald-300">UJIAN SELESAI</span>`;
-        }
-    </script>
-</body>
-</html>
-  
-te({ examLocked: true }, '', location.href);
             } catch (e) {}
         }
 
