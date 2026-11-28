@@ -44,23 +44,6 @@
         @media print {
             .no-print { display: none !important; }
             body { background: white !important; overflow: visible !important; }
-            body.printing-card #appHeader,
-            body.printing-card #loginView,
-            body.printing-card #examView,
-            body.printing-card #resultView {
-                display: none !important;
-            }
-            body.printing-card #sampleCardModal {
-                position: static !important;
-                display: block !important;
-                background: white !important;
-                padding: 0 !important;
-            }
-            body.printing-card #sampleCardDialogBox {
-                box-shadow: none !important;
-                border: none !important;
-                max-width: 100% !important;
-            }
         }
     </style>
 </head>
@@ -119,87 +102,6 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL CONTOH KARTU LOGIN TKA ==================== -->
-    <div id="sampleCardModal" class="hidden fixed inset-0 z-[9200] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div id="sampleCardDialogBox" class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 no-print">
-                <div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Kartu Login Peserta TKA (Contoh Simulasi)</h3>
-                    <p class="text-xs text-slate-500">Gunakan data pada kartu ini untuk simulasi login atau cetak sebagai contoh kartu peserta.</p>
-                </div>
-                <button onclick="closeSampleCardModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
-            </div>
-
-            <!-- Desain Kartu Login TKA -->
-            <div id="printableLoginCard" class="border-2 border-slate-800 rounded-xl overflow-hidden bg-white text-slate-900">
-                <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b-2 border-yellow-400">
-                    <div>
-                        <p class="text-[10px] uppercase tracking-widest text-yellow-300 font-bold">KARTU LOGIN PESERTA TRYOUT TKA</p>
-                        <p class="text-sm font-extrabold">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-extrabold text-[10px] uppercase">TKA 2026</span>
-                </div>
-
-                <div class="p-4 space-y-3 text-xs">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-slate-400">Nama Lengkap Peserta</p>
-                            <p id="cardPreviewName" class="font-extrabold text-slate-900 text-sm">AHMAD FAUZI RAMADHAN</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-slate-400">NISN / Nomor Peserta</p>
-                            <p id="cardPreviewNisn" class="font-extrabold text-slate-900 text-sm font-mono">0098453101</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-slate-400">Tempat, Tanggal Lahir</p>
-                            <p id="cardPreviewBirth" class="font-bold text-slate-800">Lamongan, 14 Mei 2011</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-slate-400">Kelas / Rombel</p>
-                            <p id="cardPreviewClass" class="font-bold text-slate-800">Kelas IXA</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 bg-blue-50/70 p-3 rounded-lg border border-blue-200">
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-blue-700">Username Login</p>
-                            <p id="cardPreviewUser" class="font-mono font-extrabold text-sm text-slate-950">P05090453001</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-blue-700">Password</p>
-                            <p id="cardPreviewPass" class="font-mono font-extrabold text-sm text-slate-950">45309A*</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-amber-50/70 p-3 rounded-lg border border-amber-200">
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-amber-800">ID Proktor / Ruang</p>
-                            <p id="cardPreviewProctor" class="font-bold text-slate-900">PROKTOR-01 / LAB-KOMP 1</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-amber-800">Jadwal Sesi</p>
-                            <p id="cardPreviewSession" class="font-bold text-slate-900">Sesi 1 (07.30 - 09.30 WIB)</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] uppercase font-bold text-amber-800">Mata Pelajaran</p>
-                            <p id="cardPreviewSubject" class="font-bold text-slate-900">Bahasa Indonesia & Literasi</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-200 no-print">
-                <button type="button" onclick="printSampleCard()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Cetak Kartu Login
-                </button>
-                <button type="button" onclick="fillFormFromSampleCard()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition shadow">
-                    Isikan Otomatis ke Form Login
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- ==================== MODAL KONFIRMASI / PESAN CUSTOM ==================== -->
     <div id="customDialog" class="hidden fixed inset-0 z-[9000] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
@@ -218,7 +120,7 @@
     </div>
 
     <!-- ==================== HEADER UTAMA ==================== -->
-    <header id="appHeader" class="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#0284c7] text-white shadow-md sticky top-0 z-40 border-b-4 border-yellow-400">
+    <header class="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#0284c7] text-white shadow-md sticky top-0 z-40 border-b-4 border-yellow-400">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <div id="schoolLogoContainer" class="w-12 h-14 sm:w-14 sm:h-16 shrink-0 drop-shadow-md">
@@ -258,7 +160,7 @@
                         <span class="hidden sm:inline-block bg-yellow-400 text-slate-950 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded">FULLSCREEN KIOSK</span>
                     </div>
                     <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight mt-0.5">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h1>
-                    <p id="headerSubtitle" class="text-[11px] sm:text-xs text-blue-100">Tryout Tes Kemampuan Akademik (TKA) Literasi Teks Panjang</p>
+                    <p class="text-[11px] sm:text-xs text-blue-100">Tryout Tes Kemampuan Akademik (TKA) Literasi Teks Panjang</p>
                 </div>
             </div>
 
@@ -268,8 +170,8 @@
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
                     </div>
                     <div class="text-left">
-                        <p id="headerStudentName" class="text-xs font-bold text-white truncate max-w-[165px]">Peserta Ujian</p>
-                        <p id="headerStudentClass" class="text-[10px] text-blue-200 truncate max-w-[185px]">Kelas IX</p>
+                        <p id="headerStudentName" class="text-xs font-bold text-white truncate max-w-[140px]">Peserta Ujian</p>
+                        <p id="headerStudentClass" class="text-[10px] text-blue-200">Kelas IX</p>
                     </div>
                 </div>
                 <button id="lockScreenBtn" onclick="manualLockOrRestoreFullscreen()" title="Kunci Layar / Pulihkan Fullscreen" class="hidden sm:inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow transition">
@@ -289,221 +191,198 @@
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: HALAMAN LOGIN & KONFIRMASI KARTU LOGIN TKA ==================== -->
+    <!-- ==================== VIEW 1: KARTU LOGIN TKA & KONFIRMASI ==================== -->
     <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-            <div class="lg:col-span-5 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white p-6 sm:p-8 flex flex-col justify-between">
+            <div class="lg:col-span-4 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white p-6 flex flex-col justify-between">
                 <div>
                     <div class="inline-flex items-center gap-2 bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold mb-4">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                        LAYAR PENUH TANPA NAVIGASI
+                        KARTU LOGIN TKA
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold mb-3 leading-snug">Struktur Pelaksanaan Tryout TKA</h2>
-                    <p class="text-xs sm:text-sm text-blue-200 mb-5">Ujian berjalan dalam mode layar penuh sampai selesai sesuai jadwal sesi pada Kartu Login TKA:</p>
+                    <h2 class="text-xl font-extrabold mb-3 leading-snug">Struktur Pelaksanaan Tryout TKA</h2>
+                    <p class="text-xs text-blue-200 mb-4">Ujian berjalan dalam mode layar penuh sampai selesai tanpa navigasi keluar:</p>
 
-                    <div class="space-y-3 text-xs sm:text-sm">
-                        <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
+                    <div class="space-y-2.5 text-xs">
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 flex items-start gap-2.5">
                             <span class="w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0">1</span>
                             <div>
                                 <p class="font-bold text-white">Tahap 1: Latihan Soal (10 Menit)</p>
-                                <p class="text-blue-200 text-xs">5 soal simulasi analisis teks &amp; variasi format soal TKA.</p>
+                                <p class="text-blue-200 text-[11px]">5 soal simulasi analisis teks &amp; variasi format soal TKA.</p>
                             </div>
                         </div>
-                        <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 flex items-start gap-2.5">
                             <span class="w-6 h-6 rounded-lg bg-yellow-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">2</span>
                             <div>
                                 <p class="font-bold text-white">Tahap 2: Bahasa Indonesia & Literasi (75 Menit)</p>
-                                <p class="text-blue-200 text-xs">30 soal berbasis teks panjang (cerpen, artikel, ulasan, laporan &amp; kebahasaan).</p>
+                                <p class="text-blue-200 text-[11px]">30 soal berbasis teks panjang (cerpen, artikel, ulasan, laporan &amp; kebahasaan).</p>
                             </div>
                         </div>
-                        <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-start gap-3">
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 flex items-start gap-2.5">
                             <span class="w-6 h-6 rounded-lg bg-sky-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">3</span>
                             <div>
                                 <p class="font-bold text-white">Tahap 3: Survei Karakter (20 Menit)</p>
-                                <p class="text-blue-200 text-xs">15 pernyataan profil pelajar Pancasila &amp; skenario sikap.</p>
+                                <p class="text-blue-200 text-[11px]">15 pernyataan profil pelajar Pancasila &amp; skenario sikap.</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-white/15 text-xs text-red-200 bg-red-950/40 p-3 rounded-xl border border-red-500/30">
+                <div class="mt-5 pt-4 border-t border-white/15 text-xs text-red-200 bg-red-950/40 p-3 rounded-xl border border-red-500/30">
                     <p class="font-bold text-red-300 mb-1">⚠ Aturan Keamanan Layar Penuh:</p>
                     <ul class="list-disc list-inside space-y-1 text-[11px]">
-                        <li>Siapkan <strong>Kartu Login TKA</strong> untuk mencocokkan identitas, username, password, ID proktor/ruang, dan sesi.</li>
-                        <li>Urutan soal dan pilihan jawaban diacak otomatis untuk setiap sesi peserta.</li>
-                        <li>Progres tersimpan otomatis dan ujian dikunci hingga token pengawas dimasukkan jika melampaui <strong>3x pelanggaran</strong>.</li>
+                        <li>Layar masuk <strong>Fullscreen</strong> saat ujian dimulai dan urutan soal/opsi diacak per peserta.</li>
+                        <li>Progres tersimpan otomatis; melampaui <strong>3x pelanggaran</strong> mengunci ujian hingga token pengawas dimasukkan.</li>
                     </ul>
                 </div>
             </div>
 
-            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
-                <!-- STEP A: FORM INPUT DATA KARTU LOGIN TKA -->
-                <div id="loginFormStep">
-                    <div class="flex flex-wrap items-start justify-between gap-2 mb-5">
+            <div class="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
+                <!-- Langkah 1: Isian Kartu Login TKA -->
+                <form id="loginForm" onsubmit="handlePrepareConfirmation(event)" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
                         <div>
-                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Login Kartu Peserta TKA</h3>
-                            <p class="text-xs sm:text-sm text-slate-500">Masukkan data sesuai yang tertera pada Kartu Login TKA Anda</p>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kartu Login Peserta TKA</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</p>
                         </div>
-                        <button type="button" onclick="openSampleCardModal()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs flex items-center gap-1.5 transition">
-                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
-                            Lihat Contoh Kartu Login
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Langkah 1 dari 2: Isi Data Kartu</span>
+                    </div>
+
+                    <!-- Identitas Peserta -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-blue-900">A. Identitas Peserta</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Peserta</label>
+                                <input type="text" id="inputName" required placeholder="Contoh: Ahmad Fauzi Ramadhan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">NISN</label>
+                                <input type="text" id="inputNisn" required placeholder="Contoh: 0091234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Lahir</label>
+                                <input type="text" id="inputBirthPlace" required placeholder="Contoh: Lamongan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir</label>
+                                <input type="date" id="inputBirthDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                                <select id="inputClass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                                    <option value="9A" selected>Kelas IXA</option>
+                                    <option value="9B">Kelas IXB</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kredensial Masuk -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-blue-900">B. Kredensial Masuk Peserta</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Username Peserta</label>
+                                <input type="text" id="inputUsername" required placeholder="Contoh: tka453_0091234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-semibold transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Password Peserta</label>
+                                <div class="relative">
+                                    <input type="password" id="inputPassword" required placeholder="Masukkan password kartu..." class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-semibold transition">
+                                    <button type="button" onclick="togglePasswordVisibility()" id="togglePwdBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-blue-700 hover:text-blue-900 px-1.5 py-0.5 rounded bg-blue-50">
+                                        Lihat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informasi Pelaksanaan -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-blue-900">C. Informasi Pelaksanaan</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ID Proktor / Ruang</label>
+                                <input type="text" id="inputProctorId" required value="PROKTOR-453-R01" placeholder="Contoh: PROKTOR-453-R01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-semibold transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Sesi</label>
+                                <select id="inputSession" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-semibold transition">
+                                    <option value="Sesi 1 (07.30 - 09.15 WIB)" selected>Sesi 1 (07.30 - 09.15 WIB)</option>
+                                    <option value="Sesi 2 (09.45 - 11.30 WIB)">Sesi 2 (09.45 - 11.30 WIB)</option>
+                                    <option value="Sesi 3 (13.00 - 14.45 WIB)">Sesi 3 (13.00 - 14.45 WIB)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran</label>
+                                <input type="text" id="inputSubject" required value="Bahasa Indonesia & Literasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-semibold transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                            <span>Lanjut Konfirmasi Data Kartu Peserta</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
+                </form>
 
-                    <form id="loginForm" onsubmit="handleVerifyLoginCard(event)" class="space-y-4">
-                        <!-- Bagian 1: Identitas Peserta -->
-                        <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-3">
-                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                                1. Identitas Peserta
-                            </p>
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                                <div class="sm:col-span-7">
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap Peserta</label>
-                                    <input type="text" id="inputName" required placeholder="Contoh: Ahmad Fauzi Ramadhan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
-                                </div>
-                                <div class="sm:col-span-5">
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">NISN</label>
-                                    <input type="text" id="inputNisn" required placeholder="10 digit NISN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono font-semibold transition">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                                <div class="sm:col-span-5">
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Tempat Lahir</label>
-                                    <input type="text" id="inputBirthPlace" required placeholder="Contoh: Lamongan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
-                                </div>
-                                <div class="sm:col-span-4">
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Lahir</label>
-                                    <input type="date" id="inputBirthDate" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Kelas</label>
-                                    <select id="inputClass" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-white transition">
-                                        <option value="IXA" selected>Kelas IXA</option>
-                                        <option value="IXB">Kelas IXB</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Bagian 2: Kredensial Masuk -->
-                        <div class="bg-blue-50/50 border border-blue-200/80 rounded-xl p-3.5 space-y-3">
-                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                                2. Kredensial Masuk Peserta
-                            </p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Username Peserta</label>
-                                    <input type="text" id="inputUsername" required placeholder="Contoh: P05090453001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono font-bold uppercase transition">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Password Peserta</label>
-                                    <div class="relative">
-                                        <input type="password" id="inputPassword" required placeholder="Masukkan password kartu" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono font-bold transition">
-                                        <button type="button" onclick="togglePasswordVisibility()" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-2.5 flex items-center text-slate-500 hover:text-slate-800 text-xs font-bold">
-                                            <span id="togglePassIcon">👁</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Bagian 3: Informasi Pelaksanaan -->
-                        <div class="bg-amber-50/50 border border-amber-200/80 rounded-xl p-3.5 space-y-3">
-                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                3. Informasi Pelaksanaan
-                            </p>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">ID Proktor / Ruang</label>
-                                    <input type="text" id="inputProctorRoom" required placeholder="Contoh: PROKTOR-01 / LAB-1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm font-semibold uppercase transition">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Jadwal Sesi</label>
-                                    <select id="inputSession" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm font-semibold transition">
-                                        <option value="Sesi 1 (07.30 - 09.30 WIB)" selected>Sesi 1 (07.30 - 09.30 WIB)</option>
-                                        <option value="Sesi 2 (10.00 - 12.00 WIB)">Sesi 2 (10.00 - 12.00 WIB)</option>
-                                        <option value="Sesi 3 (13.00 - 15.00 WIB)">Sesi 3 (13.00 - 15.00 WIB)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Mata Pelajaran</label>
-                                    <select id="inputSubject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm font-semibold transition">
-                                        <option value="Bahasa Indonesia & Literasi" selected>Bahasa Indonesia & Literasi</option>
-                                        <option value="TKA Literasi Teks Panjang">TKA Literasi Teks Panjang</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p id="loginFormError" class="hidden text-xs text-red-600 font-semibold bg-red-50 border border-red-200 rounded-xl px-3.5 py-2"></p>
-
-                        <div class="pt-1">
-                            <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
-                                <span>VERIFIKASI DATA KARTU LOGIN</span>
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- STEP B: KONFIRMASI DATA PESERTA & INPUT TOKEN UJIAN -->
-                <div id="confirmDataStep" class="hidden space-y-5">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <!-- Langkah 2: Konfirmasi Data Peserta & Token Ujian -->
+                <div id="confirmCardPanel" class="hidden space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
                         <div>
-                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Data Terverifikasi</span>
-                            <h3 class="text-xl font-extrabold text-slate-900 mt-1">Konfirmasi Data Peserta TKA</h3>
-                            <p class="text-xs text-slate-500">Pastikan seluruh rincian sesuai dengan Kartu Login TKA Anda sebelum memasukkan Token Ujian.</p>
+                            <h3 class="text-xl font-extrabold text-slate-900">Konfirmasi Data Peserta Ujian</h3>
+                            <p class="text-xs text-slate-500">Pastikan seluruh data sesuai Kartu Login TKA sebelum membuka layar penuh</p>
                         </div>
-                        <button type="button" onclick="backToLoginForm()" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">
-                            ← Ubah Data
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Langkah 2 dari 2: Token &amp; Mulai</span>
+                    </div>
+
+                    <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">Nama Lengkap</span>
+                            <span id="confName" class="font-extrabold text-slate-900">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">NISN / Kelas</span>
+                            <span id="confNisnClass" class="font-extrabold text-slate-900">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">Tempat, Tanggal Lahir</span>
+                            <span id="confBirth" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">Username Peserta</span>
+                            <span id="confUsername" class="font-mono font-bold text-blue-900">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">ID Proktor / Ruang &amp; Sesi</span>
+                            <span id="confProctorSession" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">Mata Pelajaran</span>
+                            <span id="confSubject" class="font-bold text-slate-800">-</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Token Ujian</label>
+                        <input type="text" id="inputToken" required placeholder="Masukkan Token Ujian dari Pengawas" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-extrabold tracking-widest uppercase bg-slate-50 transition">
+                        <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1">Token ujian tidak valid! Silakan periksa kembali token dari pengawas.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                        <button type="button" onclick="backToLoginForm()" class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm transition">
+                            Kembali Edit Data
                         </button>
-                    </div>
-
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
-                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
-                            <span class="text-slate-500">Nama Peserta</span>
-                            <span id="confName" class="font-extrabold text-slate-900 text-right">-</span>
-                        </div>
-                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
-                            <span class="text-slate-500">NISN / Username</span>
-                            <span id="confNisnUser" class="font-mono font-bold text-slate-900 text-right">-</span>
-                        </div>
-                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
-                            <span class="text-slate-500">Tempat, Tanggal Lahir</span>
-                            <span id="confBirth" class="font-bold text-slate-900 text-right">-</span>
-                        </div>
-                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
-                            <span class="text-slate-500">Kelas / ID Proktor & Ruang</span>
-                            <span id="confClassRoom" class="font-bold text-slate-900 text-right">-</span>
-                        </div>
-                        <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
-                            <span class="text-slate-500">Jadwal Sesi</span>
-                            <span id="confSession" class="font-bold text-blue-800 text-right">-</span>
-                        </div>
-                        <div class="flex justify-between gap-3">
-                            <span class="text-slate-500">Mata Pelajaran</span>
-                            <span id="confSubject" class="font-extrabold text-emerald-700 text-right">-</span>
-                        </div>
-                    </div>
-
-                    <form onsubmit="handleStartExam(event)" class="space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Token Ujian Aktif</label>
-                                <span class="text-[11px] font-semibold text-slate-500">Diumumkan oleh proktor / pengawas ruang</span>
-                            </div>
-                            <input type="text" id="inputToken" required placeholder="Masukkan Token Ujian" class="w-full px-4 py-3 rounded-xl border-2 border-blue-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-base font-extrabold tracking-widest uppercase bg-blue-50/30 text-center transition">
-                            <p id="loginTokenError" class="hidden text-xs text-red-600 font-semibold mt-1.5">Token ujian tidak valid! Silakan periksa kembali token yang dirilis pengawas ruang.</p>
-                        </div>
-
-                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                        <button type="button" onclick="handleStartExam()" class="flex-1 py-3.5 px-6 bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-extrabold rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                             BUKA LAYAR PENUH & MULAI UJIAN
                         </button>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -636,7 +515,7 @@
                 <div>
                     <span class="bg-emerald-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Sertifikat & Rekap Hasil Tryout</span>
                     <h2 class="text-xl sm:text-3xl font-extrabold mt-2">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h2>
-                    <p id="resSubjectHeader" class="text-xs sm:text-sm text-blue-100">Laporan Hasil Tryout TKA Bahasa Indonesia & Literasi Teks Panjang</p>
+                    <p class="text-xs sm:text-sm text-blue-100">Laporan Hasil Tryout TKA Bahasa Indonesia & Literasi Teks Panjang</p>
                 </div>
                 <div class="text-center sm:text-right bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-3 rounded-2xl shrink-0">
                     <p class="text-xs uppercase tracking-wider text-blue-200">Skor Literasi TKA</p>
@@ -647,43 +526,40 @@
 
             <div class="p-6 sm:p-8 space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                    <div class="space-y-2 text-xs sm:text-sm">
+                    <div class="space-y-2 text-sm">
                         <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
                             <span class="text-slate-500">Nama Peserta:</span>
                             <span id="resName" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
-                            <span class="text-slate-500">NISN / Username:</span>
-                            <span id="resNisn" class="font-mono font-bold text-slate-900 text-right">-</span>
+                            <span class="text-slate-500">NISN / Kelas:</span>
+                            <span id="resNisn" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
-                            <span class="text-slate-500">Tempat, Tanggal Lahir:</span>
+                            <span class="text-slate-500">Tempat, Tgl Lahir:</span>
                             <span id="resBirth" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between gap-2">
-                            <span class="text-slate-500">Kelas:</span>
-                            <span id="resClass" class="font-bold text-slate-900 text-right">-</span>
+                            <span class="text-slate-500">Username Peserta:</span>
+                            <span id="resUsername" class="font-mono font-bold text-slate-900 text-right">-</span>
                         </div>
                     </div>
-                    <div class="space-y-2 text-xs sm:text-sm">
+                    <div class="space-y-2 text-sm">
                         <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
                             <span class="text-slate-500">ID Proktor / Ruang:</span>
-                            <span id="resProctorRoom" class="font-bold text-slate-900 text-right">-</span>
+                            <span id="resProctorId" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
-                            <span class="text-slate-500">Jadwal Sesi & Mapel:</span>
-                            <span id="resSessionSubject" class="font-bold text-blue-800 text-right">-</span>
+                            <span class="text-slate-500">Jadwal Sesi &amp; Mapel:</span>
+                            <span id="resSessionSubject" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between gap-2 border-b border-slate-200 pb-1.5">
                             <span class="text-slate-500">Waktu Selesai:</span>
                             <span id="resTimestamp" class="font-bold text-slate-900 text-right">-</span>
                         </div>
                         <div class="flex justify-between gap-2">
-                            <span class="text-slate-500">Integritas & Karakter:</span>
-                            <span class="text-right font-bold">
-                                <span id="resViolations" class="text-emerald-700">0 Pelanggaran</span> •
-                                <span id="resCharacterBadge" class="text-blue-700">Sangat Baik</span>
-                            </span>
+                            <span class="text-slate-500">Integritas / Karakter:</span>
+                            <span id="resViolations" class="font-bold text-emerald-700 text-right">0 Pelanggaran • <span id="resCharacterBadge">Sangat Baik</span></span>
                         </div>
                     </div>
                 </div>
@@ -1050,7 +926,7 @@
                 domain: 'Kebahasaan: Kalimat Efektif',
                 passageTitle: 'Latihan Kalimat Efektif',
                 passage: `Kalimat yang efektif menyampaikan gagasan secara jelas, logis, hemat kata, dan sesuai kaidah bahasa sehingga tidak menimbulkan tafsir ganda.`,
-                text: 'Benar atau Salah: "Kalimat 'Para siswa-siswi sekalian dimohon untuk segera masuk ke ruang aula' sudah termasuk kalimat efektif karena menggunakan kata sapaan lengkap."',
+                text: 'Benar atau Salah: "Kalimat \'Para siswa-siswi sekalian dimohon untuk segera masuk ke ruang aula\' sudah termasuk kalimat efektif karena menggunakan kata sapaan lengkap."',
                 options: ['Benar', 'Salah'],
                 correct: 1,
                 explanation: 'Salah. Kalimat tersebut boros dan jamak ganda ("para siswa-siswi sekalian"). Cukup gunakan "Para siswa dimohon segera masuk ke ruang aula."'
@@ -1146,7 +1022,7 @@
                 domain: 'Kebahasaan: Tanda Baca & Ejaan',
                 passageTitle: 'Kaidah Penulisan',
                 passage: `Dalam penulisan kalimat langsung, tanda petik ganda ("...") mengapit petikan langsung dari pembicaraan, dan tanda baca akhir kalimat diletakkan di dalam tanda petik jika bagian tersebut merupakan satu kalimat utuh.`,
-                text: 'Benar atau Salah: "Penulisan 'Besok pagi kita mulai kerja bakti,' kata ketua kelas, sudah menggunakan tanda baca petik dan koma yang tepat."',
+                text: 'Benar atau Salah: "Penulisan \'Besok pagi kita mulai kerja bakti,\' kata ketua kelas, sudah menggunakan tanda baca petik dan koma yang tepat."',
                 options: ['Benar', 'Salah'],
                 correct: 0,
                 explanation: 'Benar. Petikan langsung diikuti tanda koma di dalam tanda petik sebelum ujaran pengiring "kata ketua kelas".'
@@ -1316,7 +1192,8 @@
                 birthDate: '',
                 className: '',
                 username: '',
-                proctorRoom: '',
+                password: '',
+                proctorId: '',
                 session: '',
                 subject: ''
             },
@@ -1347,29 +1224,27 @@
             3: { title: 'TAHAP 3: SURVEI KARAKTER (20 MENIT)', duration: 20 * 60, badgeClass: 'bg-purple-100 text-purple-800' }
         };
 
-        function formatBirthDateIndo(isoDate) {
-            if (!isoDate) return '-';
-            const parts = isoDate.split('-');
-            if (parts.length !== 3) return isoDate;
-            const months = [
-                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-            ];
-            const year = parts[0];
-            const monthIdx = parseInt(parts[1], 10) - 1;
-            const day = parseInt(parts[2], 10);
-            return `${day} ${months[monthIdx] || parts[1]} ${year}`;
-        }
-
-        function formatBirthFull(student) {
-            const place = (student.birthPlace || '').trim();
-            const dateStr = formatBirthDateIndo(student.birthDate);
-            if (!place) return dateStr;
-            return `${place}, ${dateStr}`;
-        }
-
         function getStageQuestions(stageNum) {
             return state.questionsByStage[stageNum] || [];
+        }
+
+        function formatBirthDisplay(birthPlace, birthDate) {
+            let formattedDate = birthDate || '-';
+            if (birthDate && /^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+                const [y, m, d] = birthDate.split('-');
+                const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                const monthName = bulan[Number(m) - 1] || m;
+                formattedDate = `${Number(d)} ${monthName} ${y}`;
+            }
+            return `${birthPlace || '-'}, ${formattedDate}`;
+        }
+
+        function updateHeaderStudentInfo() {
+            document.getElementById('headerStudentName').textContent = state.student.name;
+            const proctorLabel = state.student.proctorId ? ` • ${state.student.proctorId}` : '';
+            document.getElementById('headerStudentClass').textContent = `Kelas ${state.student.className}${proctorLabel}`;
+            document.getElementById('headerStudentBadge').classList.remove('hidden');
+            document.getElementById('lockScreenBtn').classList.remove('hidden');
         }
 
         function saveSessionToStorage() {
@@ -1399,15 +1274,6 @@
             } catch (e) {}
         }
 
-        function applyStudentHeaderUI() {
-            const s = state.student;
-            document.getElementById('headerStudentName').textContent = `${s.name} (${s.username})`;
-            document.getElementById('headerStudentClass').textContent = `${s.className} • ${s.proctorRoom}`;
-            document.getElementById('headerSubtitle').textContent = `${s.subject} • ${s.session}`;
-            document.getElementById('headerStudentBadge').classList.remove('hidden');
-            document.getElementById('lockScreenBtn').classList.remove('hidden');
-        }
-
         function restoreSessionFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1415,7 +1281,7 @@
                 const saved = JSON.parse(raw);
                 if (!saved || !saved.isExamActive || !saved.student?.name) return false;
 
-                state.student = saved.student;
+                state.student = { ...state.student, ...saved.student };
                 state.isExamActive = true;
                 state.isLockedByViolation = !!saved.isLockedByViolation;
                 state.violations = Number(saved.violations) || 0;
@@ -1427,7 +1293,7 @@
                 if (saved.answers) state.answers = saved.answers;
                 if (saved.doubts) state.doubts = saved.doubts;
 
-                applyStudentHeaderUI();
+                updateHeaderStudentInfo();
                 updateViolationBadge();
                 enableKioskLock();
 
@@ -1449,141 +1315,7 @@
             }
         }
 
-        // ==================== 3. KARTU LOGIN TKA & VERIFIKASI BIODATA ====================
-        function togglePasswordVisibility() {
-            const passInput = document.getElementById('inputPassword');
-            const icon = document.getElementById('togglePassIcon');
-            if (passInput.type === 'password') {
-                passInput.type = 'text';
-                icon.textContent = '🙈';
-            } else {
-                passInput.type = 'password';
-                icon.textContent = '👁';
-            }
-        }
-
-        function openSampleCardModal() {
-            const nameVal = document.getElementById('inputName').value.trim();
-            const nisnVal = document.getElementById('inputNisn').value.trim();
-            const placeVal = document.getElementById('inputBirthPlace').value.trim();
-            const dateVal = document.getElementById('inputBirthDate').value;
-            const classVal = document.getElementById('inputClass').value;
-            const userVal = document.getElementById('inputUsername').value.trim().toUpperCase();
-            const passVal = document.getElementById('inputPassword').value.trim();
-            const proctorVal = document.getElementById('inputProctorRoom').value.trim().toUpperCase();
-            const sessionVal = document.getElementById('inputSession').value;
-            const subjectVal = document.getElementById('inputSubject').value;
-
-            document.getElementById('cardPreviewName').textContent = (nameVal || 'AHMAD FAUZI RAMADHAN').toUpperCase();
-            document.getElementById('cardPreviewNisn').textContent = nisnVal || '0098453101';
-            document.getElementById('cardPreviewBirth').textContent = (placeVal || dateVal)
-                ? `${placeVal || 'Lamongan'}, ${formatBirthDateIndo(dateVal || '2011-05-14')}`
-                : 'Lamongan, 14 Mei 2011';
-            document.getElementById('cardPreviewClass').textContent = `Kelas ${classVal || 'IXA'}`;
-            document.getElementById('cardPreviewUser').textContent = userVal || 'P05090453001';
-            document.getElementById('cardPreviewPass').textContent = passVal || '45309A*';
-            document.getElementById('cardPreviewProctor').textContent = proctorVal || 'PROKTOR-01 / LAB-KOMP 1';
-            document.getElementById('cardPreviewSession').textContent = sessionVal;
-            document.getElementById('cardPreviewSubject').textContent = subjectVal;
-
-            document.getElementById('sampleCardModal').classList.remove('hidden');
-        }
-
-        function closeSampleCardModal() {
-            document.body.classList.remove('printing-card');
-            document.getElementById('sampleCardModal').classList.add('hidden');
-        }
-
-        function fillFormFromSampleCard() {
-            if (!document.getElementById('inputName').value.trim()) {
-                document.getElementById('inputName').value = 'Ahmad Fauzi Ramadhan';
-            }
-            if (!document.getElementById('inputNisn').value.trim()) {
-                document.getElementById('inputNisn').value = '0098453101';
-            }
-            if (!document.getElementById('inputBirthPlace').value.trim()) {
-                document.getElementById('inputBirthPlace').value = 'Lamongan';
-            }
-            if (!document.getElementById('inputBirthDate').value) {
-                document.getElementById('inputBirthDate').value = '2011-05-14';
-            }
-            if (!document.getElementById('inputUsername').value.trim()) {
-                document.getElementById('inputUsername').value = 'P05090453001';
-            }
-            if (!document.getElementById('inputPassword').value.trim()) {
-                document.getElementById('inputPassword').value = '45309A*';
-            }
-            if (!document.getElementById('inputProctorRoom').value.trim()) {
-                document.getElementById('inputProctorRoom').value = 'PROKTOR-01 / LAB-KOMP 1';
-            }
-            closeSampleCardModal();
-        }
-
-        function printSampleCard() {
-            document.body.classList.add('printing-card');
-            window.print();
-            setTimeout(() => {
-                document.body.classList.remove('printing-card');
-            }, 300);
-        }
-
-        function handleVerifyLoginCard(e) {
-            e.preventDefault();
-            const errEl = document.getElementById('loginFormError');
-
-            const name = document.getElementById('inputName').value.trim();
-            const nisn = document.getElementById('inputNisn').value.trim();
-            const birthPlace = document.getElementById('inputBirthPlace').value.trim();
-            const birthDate = document.getElementById('inputBirthDate').value;
-            const className = document.getElementById('inputClass').value;
-            const username = document.getElementById('inputUsername').value.trim().toUpperCase();
-            const password = document.getElementById('inputPassword').value.trim();
-            const proctorRoom = document.getElementById('inputProctorRoom').value.trim().toUpperCase();
-            const session = document.getElementById('inputSession').value;
-            const subject = document.getElementById('inputSubject').value;
-
-            if (nisn.length < 6) {
-                errEl.textContent = 'NISN minimal terdiri dari 6 digit angka sesuai Kartu Login TKA.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (username.length < 4 || password.length < 4) {
-                errEl.textContent = 'Username dan Password minimal 4 karakter sesuai kredensial pada Kartu Login TKA.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            errEl.classList.add('hidden');
-            state.student = {
-                name,
-                nisn,
-                birthPlace,
-                birthDate,
-                className,
-                username,
-                proctorRoom,
-                session,
-                subject
-            };
-
-            document.getElementById('confName').textContent = name.toUpperCase();
-            document.getElementById('confNisnUser').textContent = `${nisn} / ${username}`;
-            document.getElementById('confBirth').textContent = formatBirthFull(state.student);
-            document.getElementById('confClassRoom').textContent = `Kelas ${className} • ${proctorRoom}`;
-            document.getElementById('confSession').textContent = session;
-            document.getElementById('confSubject').textContent = subject;
-
-            document.getElementById('loginTokenError').classList.add('hidden');
-            document.getElementById('loginFormStep').classList.add('hidden');
-            document.getElementById('confirmDataStep').classList.remove('hidden');
-        }
-
-        function backToLoginForm() {
-            document.getElementById('confirmDataStep').classList.add('hidden');
-            document.getElementById('loginFormStep').classList.remove('hidden');
-        }
-
-        // ==================== 4. AUDIO ALARM & WAKE LOCK ====================
+        // ==================== 3. AUDIO ALARM & WAKE LOCK ====================
         function toggleAlarmMute() {
             state.isAlarmMuted = !state.isAlarmMuted;
             const iconEl = document.getElementById('muteAlarmIcon');
@@ -1637,7 +1369,7 @@
             } catch (e) {}
         }
 
-        // ==================== 5. LAYAR PENUH & BLOKIR NAVIGASI HINGGA SELESAI ====================
+        // ==================== 4. LAYAR PENUH & BLOKIR NAVIGASI HINGGA SELESAI ====================
         function enterFullscreen() {
             const elem = document.documentElement;
             if (typeof elem.requestFullscreen === 'function') {
@@ -1799,10 +1531,53 @@
             }
         });
 
-        // ==================== 6. MULAI UJIAN, TIMER & MANAJEMEN TAHAPAN ====================
-        function handleStartExam(e) {
+        // ==================== 5. KARTU LOGIN, KONFIRMASI & TIMER ====================
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('inputPassword');
+            const btn = document.getElementById('togglePwdBtn');
+            if (!pwdInput || !btn) return;
+            const isHidden = pwdInput.type === 'password';
+            pwdInput.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? 'Sembunyi' : 'Lihat';
+        }
+
+        function handlePrepareConfirmation(e) {
             e.preventDefault();
-            const token = document.getElementById('inputToken').value.trim().toUpperCase();
+            const studentData = {
+                name: document.getElementById('inputName').value.trim(),
+                nisn: document.getElementById('inputNisn').value.trim(),
+                birthPlace: document.getElementById('inputBirthPlace').value.trim(),
+                birthDate: document.getElementById('inputBirthDate').value,
+                className: document.getElementById('inputClass').value,
+                username: document.getElementById('inputUsername').value.trim(),
+                password: document.getElementById('inputPassword').value,
+                proctorId: document.getElementById('inputProctorId').value.trim(),
+                session: document.getElementById('inputSession').value,
+                subject: document.getElementById('inputSubject').value.trim()
+            };
+
+            state.student = studentData;
+
+            document.getElementById('confName').textContent = studentData.name;
+            document.getElementById('confNisnClass').textContent = `${studentData.nisn} / Kelas ${studentData.className}`;
+            document.getElementById('confBirth').textContent = formatBirthDisplay(studentData.birthPlace, studentData.birthDate);
+            document.getElementById('confUsername').textContent = studentData.username;
+            document.getElementById('confProctorSession').textContent = `${studentData.proctorId} • ${studentData.session}`;
+            document.getElementById('confSubject').textContent = studentData.subject;
+
+            document.getElementById('loginTokenError').classList.add('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('confirmCardPanel').classList.remove('hidden');
+        }
+
+        function backToLoginForm() {
+            document.getElementById('confirmCardPanel').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        function handleStartExam() {
+            const tokenInput = document.getElementById('inputToken');
+            const token = tokenInput ? tokenInput.value.trim().toUpperCase() : '';
 
             if (token !== EXAM_TOKEN) {
                 document.getElementById('loginTokenError').classList.remove('hidden');
@@ -1817,7 +1592,7 @@
                 3: prepareRandomizedQuestions(characterQuestions, false)
             };
 
-            applyStudentHeaderUI();
+            updateHeaderStudentInfo();
 
             state.isExamActive = true;
             enableKioskLock();
@@ -1893,7 +1668,7 @@
             );
         }
 
-        // ==================== 7. RENDER SOAL TEKS PANJANG ====================
+        // ==================== 6. RENDER SOAL TEKS PANJANG ====================
         function escapeHtmlAttr(str) {
             return String(str).replace(/"/g, '&quot;');
         }
@@ -2156,7 +1931,7 @@
             if (shouldRender) renderQuestion();
         }
 
-        // ==================== 8. KONFIRMASI, RESET & HASIL ====================
+        // ==================== 7. KONFIRMASI, RESET & HASIL ====================
         function showCustomDialog(title, message, onConfirm, showCancel = true) {
             document.getElementById('dialogTitle').textContent = title;
             document.getElementById('dialogMessage').textContent = message;
@@ -2321,26 +2096,23 @@
             const charPercentage = Math.round((charTotalPoints / maxCharPoints) * 100);
             const charPredicate = getSurveyPredicate(charPercentage);
 
-            const s = state.student;
-            document.getElementById('resSubjectHeader').textContent = `Laporan Hasil Tryout TKA • ${s.subject}`;
-            document.getElementById('resName').textContent = s.name.toUpperCase();
-            document.getElementById('resNisn').textContent = `${s.nisn} / ${s.username}`;
-            document.getElementById('resBirth').textContent = formatBirthFull(s);
-            document.getElementById('resClass').textContent = `Kelas ${s.className}`;
-            document.getElementById('resProctorRoom').textContent = s.proctorRoom;
-            document.getElementById('resSessionSubject').textContent = `${s.session} • ${s.subject}`;
+            document.getElementById('resName').textContent = state.student.name;
+            document.getElementById('resNisn').textContent = `${state.student.nisn} • Kelas ${state.student.className}`;
+            document.getElementById('resBirth').textContent = formatBirthDisplay(state.student.birthPlace, state.student.birthDate);
+            document.getElementById('resUsername').textContent = state.student.username || '-';
+            document.getElementById('resProctorId').textContent = state.student.proctorId || '-';
+            document.getElementById('resSessionSubject').textContent = `${state.student.session || '-'} • ${state.student.subject || 'Bahasa Indonesia & Literasi'}`;
             document.getElementById('resTimestamp').textContent = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
 
             const resViolEl = document.getElementById('resViolations');
-            resViolEl.textContent = `${state.violations} Pelanggaran`;
-            resViolEl.className = state.violations === 0 ? 'text-emerald-700' : 'text-red-600';
+            resViolEl.innerHTML = `${state.violations} Pelanggaran • <span id="resCharacterBadge">${charPredicate}</span>`;
+            resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700 text-right' : 'font-bold text-red-600 text-right';
 
             document.getElementById('finalNumeracyScore').textContent = literacyScore;
             document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${s1List.length} Benar`;
             document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${s2List.length} Benar (${literacyScore}%)`;
             document.getElementById('resStage2Category').textContent = `Kategori: ${categoryText}`;
             document.getElementById('resCharacterScore').textContent = `${charPercentage}%`;
-            document.getElementById('resCharacterBadge').textContent = charPredicate;
 
             document.getElementById('reviewListContainer').innerHTML = reviewHTML;
 
@@ -2349,7 +2121,6 @@
             document.getElementById('securityStatusBadge').innerHTML = `<span class="text-xs font-bold text-emerald-300">UJIAN SELESAI</span>`;
         }
 
-        // Pulihkan sesi otomatis jika halaman tidak sengaja ter-refresh saat ujian berlangsung
         window.addEventListener('DOMContentLoaded', () => {
             restoreSessionFromStorage();
         });
