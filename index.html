@@ -994,7 +994,7 @@
                 text: 'Simpulan yang paling tepat mewakili isi paragraf tersebut adalah ....',
                 options: [
                     'Literasi hanya dibutuhkan saat menghadapi ujian tertulis di sekolah',
-                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan bertindak bijak',
+                    'Berlatih memahami beragam jenis teks memperkuat ketepatan menangkap inti persoalan dan mengolah informasi secara bermanfaat',
                     'Teks narasi jauh lebih penting dipelajari daripada teks laporan dan argumen',
                     'Membaca baris demi baris sudah cukup tanpa perlu menilai keandalan informasi'
                 ],
@@ -1653,13 +1653,11 @@
             }
         }
 
-  
         function getSurveyPredicate(percentage) {
-            if (percentage 0 - 50) return 'Belum Memenuhi Standar';
-            if (percentage 51 - 75) return 'Cukup / Memenuhi Batas Minimum';
-            if (percentage 76 - 90) return 'Baik / Di Atas Rata-Rata';
-            if (percentage 91 - 100) return 'Sangat Memuaskan / Istimewa
-          ';
+            if (percentage <= 50) return 'Belum Memenuhi Standar';
+            if (percentage <= 75) return 'Cukup / Memenuhi Batas Minimum';
+            if (percentage <= 90) return 'Baik / Di Atas Rata-Rata';
+            return 'Sangat Memuaskan / Istimewa';
         }
 
         function confirmFinishStage() {
@@ -1801,4 +1799,3 @@
     </script>
 </body>
 </html>
-  
