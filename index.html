@@ -2,8 +2,10 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CBT Tryout TKA - SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <title>CBT Tryout TKA - SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING V6</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -41,6 +43,177 @@
             }
         }
 
+
+        /* ===== V3: ADAPTIF HP / ROTASI OTOMATIS ===== */
+        html, body { max-width: 100%; }
+        html { overflow-x: clip; }
+        body { overflow-x: clip !important; min-height: 100vh; min-height: 100dvh; }
+        .student-badge { display: none !important; }
+        .student-badge-on { display: flex !important; }
+        .lock-btn { display: none !important; }
+        .lock-on { display: inline-flex !important; }
+        @media (max-width: 639px) {
+            .student-badge-on .header-student-text { display: none !important; }
+        }
+        .app-header-inner {
+            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+        }
+        @media (min-width: 640px) {
+            .app-header-inner {
+                padding-left: max(1.5rem, env(safe-area-inset-left)) !important;
+                padding-right: max(1.5rem, env(safe-area-inset-right)) !important;
+            }
+        }
+        .q-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+        .q-split > * { min-width: 0; }
+        @media (min-width: 768px), (orientation: landscape) and (min-width: 600px) {
+            .q-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .passage-box { max-height: 62vh; max-height: 62dvh; overflow-y: auto; }
+        }
+        @media (max-width: 767px) and (orientation: portrait) {
+            .passage-box { max-height: none; overflow-y: visible; }
+            .passage-scroll-hint { display: none; }
+        }
+        .q-svg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; padding-bottom: .25rem; }
+        .q-matrix-scroll { -webkit-overflow-scrolling: touch; }
+        .q-matrix-scroll table { min-width: 540px; }
+        .modal-card { max-height: calc(100vh - 1.5rem); max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+        .sidebar-mobile { max-height: calc(100vh - 5.5rem); max-height: calc(100dvh - 5.5rem); overflow-y: auto; }
+        @media (max-width: 479px) {
+            .app-header-subtitle { display: none; }
+            .exam-toolbar-right { flex-wrap: wrap; }
+            .exam-footer { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .exam-footer button { width: 100%; justify-content: center; padding-left: .35rem; padding-right: .35rem; }
+            .exam-footer #finishStageBtn:not(.hidden) { grid-column: 1 / -1; }
+        }
+        @media (max-width: 767px) {
+            body input, body select, body textarea { font-size: 16px !important; }
+        }
+        @media (max-width: 480px) {
+            .q-svg-scroll svg { min-width: 340px; }
+        }
+        @media (orientation: landscape) and (max-height: 540px) {
+            .app-header-subtitle { display: none; }
+            .app-header-logo { width: 2.1rem; height: 2.45rem; }
+            .app-header-inner { padding-top: .35rem !important; padding-bottom: .35rem !important; }
+            .exam-toolbar { padding-top: .35rem !important; padding-bottom: .35rem !important; }
+            #questionBodyContainer { padding: .8rem 1rem !important; }
+            .exam-footer { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+            body input, body select, body textarea { font-size: 16px !important; }
+            .security-icon { width: 2.75rem; height: 2.75rem; margin-bottom: .5rem; }
+            .passage-box { max-height: 60vh; max-height: 60dvh; }
+            .sidebar-mobile #questionGrid { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; }
+            .q-svg-scroll svg { min-width: 300px; }
+            #securityModal .modal-card { padding: 1rem !important; }
+            #securityModal h2 { font-size: 1.2rem !important; margin-bottom: .35rem !important; }
+            #violationReason { font-size: .85rem !important; margin-bottom: .5rem !important; }
+            #violationCounterText { font-size: 1.05rem !important; }
+            #securityModal .security-icon { display: none; }
+            #securityModal .modal-card div:has(> #violationCounterText) { padding: .5rem !important; margin-bottom: .75rem !important; }
+            #proctorUnlockBox p { font-size: .8rem !important; margin-bottom: .5rem !important; }
+        }
+
+
+        /* ===== V4: LAYOUT FLUID 100% LAYAR (CSS polos, tanpa andalkan breakpoint Tailwind) ===== */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; width: 100%; }
+        body { width: 100%; max-width: 100vw; overflow-x: hidden !important; touch-action: manipulation; }
+        #loginView, #examView, #resultView { width: 100%; max-width: 100vw; }
+        #loginView > div { width: 100%; min-width: 0; }
+        img, svg, table, pre { max-width: 100%; }
+        .app-header-inner, .app-header-inner > *,
+        .exam-toolbar > div, .exam-toolbar > div > *,
+        .exam-main-grid, .exam-main-grid > *,
+        #questionBodyContainer, #questionBodyContainer > *,
+        .q-split, .q-split > *,
+        .header-actions, .exam-footer > * { min-width: 0; }
+        #questionBodyContainer, #questionBodyContainer p, #questionBodyContainer div { overflow-wrap: break-word; }
+        .app-header-inner { flex-wrap: wrap !important; row-gap: .4rem; }
+        .header-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+        .exam-main-grid { width: 100%; max-width: 100%; }
+        .exam-question-card { width: 100%; max-width: 100%; }
+        .q-svg-scroll { overflow-x: hidden; max-width: 100%; }
+        .q-svg-scroll svg { min-width: 0 !important; width: 100% !important; max-width: 100% !important; height: auto !important; display: block; margin-left: auto; margin-right: auto; }
+        .q-matrix-scroll { overflow-x: auto; max-width: 100%; }
+        .q-matrix-scroll table { min-width: 0 !important; width: 100% !important; }
+        .q-matrix-scroll th, .q-matrix-scroll td { overflow-wrap: anywhere; }
+        .q-matrix-scroll th:nth-child(n+2) { width: 5.25rem !important; }
+        @media (min-width: 1024px) {
+            .q-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .passage-box { max-height: 62vh; max-height: 62dvh; overflow-y: auto; }
+        }
+        @media (orientation: landscape) and (min-width: 600px) and (max-width: 1023px) {
+            .q-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .passage-box { max-height: 58vh; max-height: 58dvh; overflow-y: auto; }
+        }
+        @media (orientation: portrait) {
+            .q-split { grid-template-columns: minmax(0, 1fr) !important; }
+            .passage-box { max-height: none !important; overflow-y: visible !important; }
+            .passage-scroll-hint { display: none !important; }
+        }
+        @media (max-width: 1023px) {
+            .app-header-subtitle { display: none !important; }
+            .student-badge-on .header-student-text { display: none !important; }
+            #lockScreenBtn > span { display: none !important; }
+            #muteAlarmText { display: none !important; }
+            #stageBadge { white-space: normal !important; }
+            .exam-toolbar-right { flex-wrap: wrap !important; }
+        }
+        @media (max-width: 767px) {
+            .app-header-inner { justify-content: flex-start !important; }
+            .header-actions { flex-basis: 100%; justify-content: space-between; margin-left: 0; }
+            .exam-footer { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+            .exam-footer button { width: 100%; justify-content: center; min-width: 0; }
+            .exam-footer #finishStageBtn:not(.hidden) { grid-column: 1 / -1; }
+        }
+        @media (orientation: landscape) and (max-width: 1023px) {
+            .header-actions { flex-basis: auto; justify-content: flex-end; margin-left: auto; }
+            .app-header-inner { justify-content: space-between !important; }
+        }
+
+
+        /* ===== V5: MODAL PELANGGARAN RESPONSIF SENTUHAN ===== */
+        #securityModal, #securityModal .modal-card, #securityModal button, #securityModal input { pointer-events: auto; }
+        #securityModal button { touch-action: manipulation; cursor: pointer; position: relative; z-index: 1; }
+
+
+        /* ===== V6: ANTI-MELEBIHI-LAYAR — aturan kritis TANPA syarat lebar viewport =====
+           Berlaku juga bila browser melaporkan lebar desktop (mode desktop/zoom),
+           bukan hanya pada breakpoint tertentu. */
+        .app-header-subtitle { display: none !important; }
+        .student-badge-on .header-student-text { display: none !important; }
+        #lockScreenBtn > span { display: none !important; }
+        #muteAlarmText { display: none !important; }
+        #stageBadge { white-space: normal !important; }
+        .app-header-inner { flex-wrap: wrap !important; }
+        .header-actions { flex-basis: 100% !important; justify-content: space-between !important; margin-left: 0 !important; }
+        .passage-box { max-height: none !important; overflow-y: visible !important; }
+        .passage-scroll-hint { display: none !important; }
+        .exam-main-grid { grid-template-columns: minmax(0, 1fr) !important; }
+        .exam-question-card { grid-column: 1 / -1 !important; }
+        @media (orientation: portrait), (max-width: 767px) {
+            .exam-footer { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+            .exam-footer button { width: 100%; justify-content: center; min-width: 0; }
+            .exam-footer #finishStageBtn:not(.hidden) { grid-column: 1 / -1; }
+            #questionSidebar { display: none !important; }
+            #questionSidebar.sidebar-mobile { display: block !important; }
+            .sidebar-toggle-btn { display: inline-flex !important; }
+        }
+        @media (orientation: landscape) and (max-width: 1023px) {
+            .header-actions { flex-basis: auto !important; justify-content: flex-end !important; margin-left: auto !important; }
+        }
+        @media (min-width: 1024px) and (orientation: landscape) {
+            .app-header-subtitle { display: block !important; }
+            .student-badge-on .header-student-text { display: block !important; }
+            #lockScreenBtn > span { display: inline !important; }
+            #muteAlarmText { display: inline !important; }
+            .header-actions { flex-basis: auto !important; justify-content: flex-end !important; margin-left: auto !important; }
+            .passage-box { max-height: 62vh; max-height: 62dvh; overflow-y: auto; }
+            .passage-scroll-hint { display: inline !important; }
+            .exam-main-grid { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+            .exam-question-card { grid-column: span 8 / span 8 !important; }
+        }
+
         @media print {
             .no-print { display: none !important; }
             body { background: white !important; overflow: visible !important; }
@@ -50,9 +223,9 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- ==================== OVERLAY PELANGGARAN / TERKUNCI ==================== -->
-    <div id="securityModal" class="hidden fixed inset-0 z-[9999] violation-flash text-white flex flex-col items-center justify-center p-6 text-center">
-        <div class="max-w-lg w-full bg-slate-900/90 border-2 border-red-400 rounded-2xl p-6 sm:p-8 shadow-2xl">
-            <div class="w-20 h-20 mx-auto mb-4 bg-red-600 rounded-full flex items-center justify-center animate-bounce">
+    <div id="securityModal" class="hidden fixed inset-0 z-[9999] violation-flash text-white flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto text-center">
+        <div class="modal-card max-w-lg w-full bg-slate-900/90 border-2 border-red-400 rounded-2xl p-4 sm:p-8 shadow-2xl">
+            <div class="security-icon w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 bg-red-600 rounded-full flex items-center justify-center animate-bounce">
                 <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
@@ -78,7 +251,7 @@
                     Pelanggaran terdeteksi! Masukkan PIN Pengawas 453 untuk melanjutkan ujian (tetap dihitung di akhir sesi).
                 </p>
                 <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="password" id="proctorTokenInput" placeholder="Masukkan PIN Pengawas (453)..." class="flex-1 px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-center font-bold tracking-widest uppercase focus:outline-none focus:border-yellow-400">
+                    <input type="password" id="proctorTokenInput" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockWithProctorToken();}" placeholder="Masukkan PIN Pengawas (453)..." class="flex-1 px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-center font-bold tracking-widest uppercase focus:outline-none focus:border-yellow-400">
                     <button onclick="unlockWithProctorToken()" class="py-3 px-5 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-extrabold rounded-xl transition">
                         Buka Kunci
                     </button>
@@ -90,7 +263,7 @@
 
       <!-- ==================== MODAL PIN PENGAWAS RESET UJIAN ==================== -->
     <div id="resetPinModal" class="hidden fixed inset-0 z-[9500] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border border-slate-200">
             <h3 class="text-lg font-extrabold text-slate-900 mb-1">Verifikasi PIN Pengawas untuk Reset</h3>
             <p class="text-xs text-slate-500 mb-4">Peserta tidak diperkenankan mereset hasil ujian secara mandiri. Mintalah pengawas memasukkan PIN verifikasi.</p>
             <form onsubmit="event.preventDefault(); confirmResetWithPin();">
@@ -107,7 +280,7 @@
     <!-- ==================== MODAL KONFIRMASI / PESAN CUSTOM ==================== -->
     <!-- ==================== MODAL KONFIRMASI / PESAN CUSTOM ==================== -->
     <div id="customDialog" class="hidden fixed inset-0 z-[9000] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border border-slate-200">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -115,17 +288,17 @@
                 <h3 id="dialogTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
             </div>
             <p id="dialogMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
-            <div class="flex justify-end gap-3">
-                <button type="button" id="dialogCancelBtn" onclick="closeCustomDialog()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">Batal</button>
-                <button type="button" id="dialogConfirmBtn" class="px-5 py-2.5 rounded-xl bg-blue-700 text-white font-semibold text-sm hover:bg-blue-800 transition shadow">Ya, Lanjutkan</button>
+            <div class="flex gap-2 sm:justify-end">
+                <button type="button" id="dialogCancelBtn" onclick="closeCustomDialog()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">Batal</button>
+                <button type="button" id="dialogConfirmBtn" class="flex-1 sm:flex-none justify-center px-5 py-2.5 rounded-xl bg-blue-700 text-white font-semibold text-sm hover:bg-blue-800 transition shadow">Ya, Lanjutkan</button>
             </div>
         </div>
     </div>
 
     <header class="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#0284c7] text-white shadow-md sticky top-0 z-40 border-b-4 border-yellow-400">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-                <div id="schoolLogoContainer" class="w-12 h-14 sm:w-14 sm:h-16 shrink-0 drop-shadow-md">
+        <div class="app-header-inner max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                <div id="schoolLogoContainer" class="app-header-logo w-10 h-12 sm:w-14 sm:h-16 shrink-0 drop-shadow-md">
                     <svg viewBox="0 0 300 340" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                         <path d="M45 10 Q150 32 255 10 Q268 48 295 68 L295 195 Q295 275 150 335 Q5 275 5 195 L5 68 Q32 48 45 10 Z" fill="#ffffff"/>
                         <path d="M51 17 Q150 38 249 17 Q261 52 287 72 L287 193 Q287 268 150 326 Q13 268 13 193 L13 72 Q39 52 51 17 Z" fill="#0f172a"/>
@@ -156,30 +329,29 @@
                         <polygon points="205,258 208,267 218,267 210,273 213,282 205,276 197,282 200,273 192,267 202,267" fill="#facc15"/>
                     </svg>
                 </div>
-                <div>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <span class="bg-emerald-500 text-slate-950 text-[9px] sm:text-xs font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">Tryout CBT HOTS</span>
+                        <span class="bg-emerald-500 text-slate-950 text-[9px] sm:text-xs font-extrabold px-2 py-0.5 rounded uppercase tracking-wider whitespace-nowrap shrink-0">Tryout CBT HOTS · V6</span>
                         <span class="hidden sm:inline-block bg-yellow-400 text-slate-950 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded">FULLSCREEN KIOSK</span>
                     </div>
-                    <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight mt-0.5">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h1>
-                    <p class="text-[11px] sm:text-xs text-blue-100">Tryout TKA Bahasa Indonesia &amp; Literasi + Survei Lingkungan Belajar</p>
+                    <h1 class="text-[13px] sm:text-lg font-extrabold tracking-tight leading-tight mt-0.5 truncate">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</h1>
+                    <p class="app-header-subtitle truncate text-[11px] sm:text-xs text-blue-100">Tryout TKA Bahasa Indonesia &amp; Literasi + Survei Lingkungan Belajar</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 text-right">
-                <div id="headerStudentBadge" class="hidden md:flex items-center gap-2.5 bg-blue-950/60 border border-blue-400/30 px-3 py-1.5 rounded-xl">
+            <div class="header-actions flex items-center gap-2 sm:gap-3 text-right">
+                <div id="headerStudentBadge" class="student-badge hidden items-center gap-2.5 bg-blue-950/60 border border-blue-400/30 px-3 py-1.5 rounded-xl">
                     <div class="w-8 h-8 rounded-full bg-yellow-400 text-slate-900 font-bold flex items-center justify-center text-sm">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
                     </div>
-                    <div class="text-left">
+                    <div class="text-left header-student-text">
                         <p id="headerStudentName" class="text-xs font-bold text-white truncate max-w-[140px]">Peserta Ujian</p>
                         <p id="headerStudentClass" class="text-[10px] text-blue-200">Kelas IX</p>
                     </div>
                 </div>
-                <button type="button" id="lockScreenBtn" onclick="manualLockOrRestoreFullscreen()" title="Kunci Layar / Pulihkan Fullscreen" class="hidden sm:inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow transition">
+                <button type="button" id="lockScreenBtn" onclick="manualLockOrRestoreFullscreen()" title="Kunci Layar / Pulihkan Fullscreen" class="lock-btn hidden inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    <span>Layar Penuh</span>
+                    <span class="hidden sm:inline">Layar Penuh</span>
                 </button>
                 <button type="button" id="muteAlarmBtn" onclick="toggleAlarmMute()" title="Bisukan / Aktifkan Suara Peringatan" class="inline-flex items-center gap-1 bg-slate-900/70 hover:bg-slate-900 border border-white/25 text-white px-2 py-1.5 sm:px-2.5 rounded-xl text-[11px] font-bold transition">
                     <span id="muteAlarmIcon">🔊</span>
@@ -194,9 +366,9 @@
         </div>
     </header>
     <!-- ==================== VIEW 1: KARTU LOGIN TKA & KONFIRMASI ==================== -->
-    <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-            <div class="lg:col-span-4 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white p-6 flex flex-col justify-between">
+    <main id="loginView" class="flex-1 flex items-start sm:items-center justify-center p-3 sm:p-6">
+        <div class="max-w-5xl w-full min-w-0 grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="order-2 lg:order-none lg:col-span-4 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white p-4 sm:p-6 flex flex-col justify-between">
                 <div>
                     <div class="inline-flex items-center gap-2 bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold mb-4">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -242,23 +414,23 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
+            <div class="order-1 lg:order-none lg:col-span-8 p-4 sm:p-8 flex flex-col justify-center min-w-0">
                 <!-- Langkah 1: Isian Kartu Login TKA -->
                 <form id="loginForm" onsubmit="startExamDirect(event)" class="space-y-5">
                     <div class="pb-2 border-b border-slate-200">
-                        <h3 class="text-2xl font-extrabold text-slate-900">Masuk Tryout TKA</h3>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Masuk Tryout TKA</h3>
                         <p class="text-xs sm:text-sm text-slate-500 uppercase tracking-wide mt-0.5">SMP EMPAT LIMA 3 MAJENANG - KEDUNGPRING</p>
                     </div>
 
                     <div class="space-y-4">
                         <div>
                             <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Peserta</label>
-                            <input type="text" id="inputName" required placeholder="Ketik nama lengkap Anda..." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium transition">
+                            <input type="text" id="inputName" required placeholder="Ketik nama lengkap Anda..." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-base font-medium transition">
                         </div>
 
                         <div>
                             <label for="inputClass" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Kelas (Opsional)</label>
-                            <select id="inputClass" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-blue-600 outline-none text-sm font-semibold transition">
+                            <select id="inputClass" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-blue-600 outline-none text-base font-semibold transition">
                                 <option value="9A" selected>Kelas IXA</option>
                                 <option value="9B">Kelas IXB</option>
                             </select>
@@ -278,18 +450,18 @@
 
     <!-- ==================== VIEW 2: ANTARMUKA UTAMA UJIAN CBT ==================== -->
     <div id="examView" class="hidden flex-1 flex flex-col overflow-y-auto">
-        <div class="bg-white border-b border-slate-200 shadow-sm px-3 sm:px-6 py-2.5">
+        <div class="exam-toolbar bg-white border-b border-slate-200 shadow-sm px-3 sm:px-6 py-2.5">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-                <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-3 min-w-0">
                     <span id="stageBadge" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-800 font-extrabold text-xs sm:text-sm">
                         TAHAP 1: LATIHAN SOAL
                     </span>
-                    <span id="questionCounterHeader" class="text-xs sm:text-sm font-bold text-slate-600">
+                    <span id="questionCounterHeader" class="text-xs sm:text-sm font-bold text-slate-600 whitespace-nowrap">
                         Soal No. <span id="currentQNumDisplay" class="text-blue-700 text-base">1</span> dari <span id="totalQNumDisplay">5</span>
                     </span>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+                <div class="exam-toolbar-right flex items-center gap-2 sm:gap-4 ml-auto w-full sm:w-auto justify-between sm:justify-end min-w-0">
                     <div class="flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
                         <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 px-2">Ukuran Huruf:</span>
                         <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-2 py-0.5 rounded text-xs font-bold hover:bg-white transition">A-</button>
@@ -305,7 +477,7 @@
                         </div>
                     </div>
 
-                    <button onclick="toggleSidebarMobile()" class="lg:hidden px-3 py-2 bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+                    <button onclick="toggleSidebarMobile()" class="sidebar-toggle-btn lg:hidden px-3 py-2 bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         Daftar Soal
                     </button>
@@ -313,8 +485,8 @@
             </div>
         </div>
 
-        <div class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-8 bg-white rounded-2xl shadow-md border border-slate-200 flex flex-col min-h-[500px]">
+        <div class="exam-main-grid flex-1 max-w-7xl w-full min-w-0 mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            <div class="exam-question-card lg:col-span-8 bg-white rounded-2xl shadow-md border border-slate-200 flex flex-col min-w-0">
                 <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/80 rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
                     <span id="questionTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 border border-sky-200">
                         Pilihan Ganda
@@ -326,7 +498,7 @@
 
                 <div id="questionBodyContainer" class="p-5 sm:p-7 flex-1 text-base leading-relaxed space-y-5"></div>
 
-                <div class="p-4 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+                <div class="exam-footer p-3 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     <button id="prevBtn" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                         Soal Sebelumnya
@@ -349,7 +521,8 @@
                 </div>
             </div>
 
-            <aside id="questionSidebar" class="hidden lg:block lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sticky top-24">
+            <div id="sidebarBackdrop" onclick="toggleSidebarMobile(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+            <aside id="questionSidebar" class="sidebar-panel hidden lg:block lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-5 sticky top-24">
                 <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
                     <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-wider">Navigasi Nomor Soal</h3>
                     <button onclick="toggleSidebarMobile()" class="lg:hidden text-slate-400 hover:text-slate-700">✕</button>
@@ -407,7 +580,7 @@
                 </div>
                 <div class="text-center sm:text-right bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-3 rounded-2xl shrink-0">
                     <p class="text-xs uppercase tracking-wider text-blue-200">Skor Literasi TKA</p>
-                    <p id="finalNumeracyScore" class="text-4xl sm:text-5xl font-extrabold text-yellow-400">0</p>
+                    <p id="finalLiteracyScore" class="text-4xl sm:text-5xl font-extrabold text-yellow-400">0</p>
                     <p class="text-[11px] text-blue-100">Skala 0 - 100</p>
                 </div>
             </div>
@@ -475,7 +648,7 @@
                         <span class="w-2 h-6 bg-blue-700 rounded-full"></span>
                         Rekap & Pembahasan Singkat Bahasa Indonesia & Literasi (30 Soal)
                     </h3>
-                    <div id="reviewListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-2 border border-slate-200 rounded-2xl p-4 bg-slate-50"></div>
+                    <div id="reviewListContainer" class="space-y-3 max-h-[60dvh] overflow-y-auto pr-2 border border-slate-200 rounded-2xl p-4 bg-slate-50"></div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 no-print">
@@ -662,8 +835,9 @@
                 domain: 'Kebahasaan: Makna Kata dalam Konteks',
                 passageTitle: 'Cerpen: Peta di Balik Lemari Kayu',
                 passage: `Selama dua pekan terakhir, warga desa mengeluhkan debit air di petak sawah bagian timur yang cepat menyusut begitu hujan jarang turun.`,
-                text: 'Pada kalimat tersebut, kata "menyusut" paling tepat bermakna .... (tulis 1 kata, misal: berkurang)',
+                text: 'Pada kalimat tersebut, kata "menyusut" paling tepat bermakna .... (tulis 1 kata)',
                 correct: 'berkurang',
+                accepted: ['mengecil', 'menurun'],
                 explanation: 'Dalam konteks debit air, "menyusut" berarti berkurang volumenya.'
             },
             {
@@ -712,7 +886,7 @@
                     'Menjamin pembaca tidak perlu lagi memeriksa kebenaran data di sumber lain'
                 ],
                 correct: [0, 1, 2],
-                explanation: 'Ketiga opsi awal tercantum jelas pada paragraf kedua dan ketiga.'
+                explanation: 'Ketiga opsi awal tercantum jelas pada bacaan di atas.'
             },
             {
                 id: 'B9',
@@ -848,8 +1022,9 @@
                 domain: 'Kebahasaan: Konjungsi Antarparagraf',
                 passageTitle: 'Teks Rumpang',
                 passage: `Penggunaan transportasi umum dapat mengurangi kepadatan kendaraan di jalan raya pada jam berangkat sekolah. ..., kelancaran perjalanan juga bergantung pada ketepatan jadwal dan kenyamanan halte.`,
-                text: 'Frasa penghubung antarkalimat yang tepat untuk menyatakan tambahan informasi pada titik-titik tersebut adalah .... (2 kata, misal: selain itu)',
+                text: 'Frasa penghubung antarkalimat yang tepat untuk menyatakan tambahan informasi pada titik-titik tersebut adalah .... (2 kata)',
                 correct: 'selain itu',
+                accepted: ['di samping itu'],
                 explanation: 'Frasa "Selain itu" tepat digunakan untuk menambahkan informasi pendukung pada kalimat berikutnya.'
             },
             {
@@ -933,7 +1108,7 @@
                 domain: 'Kebahasaan: Tanda Baca & Ejaan',
                 passageTitle: 'Kaidah Penulisan',
                 passage: `Dalam penulisan kalimat langsung, tanda petik ganda ("...") mengapit petikan langsung dari pembicaraan, dan tanda baca akhir kalimat diletakkan di dalam tanda petik jika bagian tersebut merupakan satu kalimat utuh.`,
-                text: 'Benar atau Salah: "Penulisan \'Besok pagi kita mulai kerja bakti,\' kata ketua kelas, sudah menggunakan tanda baca petik dan koma yang tepat."',
+                text: 'Benar atau Salah: Penulisan "Besok pagi kita mulai kerja bakti," kata ketua kelas, sudah menggunakan tanda baca petik ganda dan koma yang tepat.',
                 options: ['Benar', 'Salah'],
                 correct: 0,
                 explanation: 'Benar. Petikan langsung diikuti tanda koma di dalam tanda petik sebelum ujaran pengiring "kata ketua kelas".'
@@ -946,6 +1121,7 @@
                 passage: `Guru memberikan apresiasi atas ketekunan siswa dalam menyusun portofolio bacaan selama satu semester.`,
                 text: 'Kata "apresiasi" pada kalimat tersebut paling dekat maknanya dengan kata .... (1 kata)',
                 correct: 'penghargaan',
+                accepted: ['penilaian positif'],
                 explanation: 'Dalam konteks tersebut, apresiasi berarti penghargaan atau penilaian positif atas suatu karya/usaha.'
             },
             {
@@ -1033,7 +1209,7 @@
                 type: 'short',
                 domain: 'Informasi: Istilah Kesastraan / Literasi',
                 passageTitle: 'Teks Singkat',
-                passage: `Pesan moral atau pelajaran hidup yang ingin disampaikan pengarang kepada pembaca melalui peristiwa dan tokoh dalam cerita disebut amanat.`,
+                passage: `Gagasan pokok atau pokok pikiran yang mendasari keseluruhan isi sebuah cerita atau karangan disebut tema, sedangkan pesan moral yang ingin disampaikan pengarang disebut amanat.`,
                 text: 'Istilah untuk gagasan pokok atau pokok pikiran yang mendasari keseluruhan isi sebuah cerita atau karangan disebut .... (1 kata)',
                 correct: 'tema',
                 explanation: 'Gagasan pokok yang mendasari keseluruhan cerita atau karangan disebut tema.'
@@ -1058,15 +1234,15 @@
                 passageTitle: 'Teks Singkat',
                 passage: 'Kesimpulan yang disampaikan narasumber terdengar sangat jelas dan mudah dipahami peserta.',
                 text: 'Lawan kata (antonim) dari kata "jelas" dalam konteks tersebut adalah .... (1 kata)',
-                correct: 'kabur', explanation: 'Antonim kontekstual dari "jelas" adalah "kabur" atau "samar".'
+                correct: 'kabur', accepted: ['samar'], explanation: 'Antonim kontekstual dari "jelas" adalah "kabur" atau "samar".'
             },
             {
                 id: 'B34', type: 'multiple', domain: 'Informasi: Unsur Teks Berita',
                 passageTitle: 'Laporan Singkat: Festival Literasi Siswa',
                 passage: 'Pekan lalu, OSIS bersama tim perpustakaan menggelar pameran resensi buku, lomba debat ilmiah, dan bedah cerpen karya siswa kelas VII–IX di aula sekolah.',
                 text: 'Informasi yang terdapat dalam teks tersebut meliputi .... (Pilih lebih dari satu)',
-                options: ['Penyelenggara kegiatan adalah OSIS dan tim perpustakaan', 'Terdapat pameran resensi buku dan lomba debat ilmiah', 'Peserta kegiatan berasal dari kelas VII–IX', 'Kegiatan berlangsung di lapangan olahraga kota'],
-                correct: [0, 1, 2], explanation: 'Ketiga opsi pertama tercantum langsung pada teks.'
+                options: ['Penyelenggara kegiatan adalah OSIS dan tim perpustakaan', 'Terdapat pameran resensi buku dan lomba debat ilmiah', 'Kegiatan mencakup bedah cerpen karya siswa kelas VII–IX', 'Kegiatan berlangsung di lapangan olahraga kota'],
+                correct: [0, 1, 2], explanation: 'Ketiga opsi pertama tercantum langsung pada teks; teks menyebut karya siswa kelas VII–IX, bukan pesertanya.'
             },
             {
                 id: 'B35', type: 'single', domain: 'Sastra: Amanat Cerita',
@@ -1172,7 +1348,7 @@
                 passageTitle: 'Teks Naratif',
                 passage: 'Ia dikenal sebagai kutu buku karena hampir setiap waktu luang dihabiskan untuk membaca.',
                 text: 'Ungkapan "kutu buku" berarti orang yang .... (2 kata)',
-                correct: 'gemar membaca', explanation: 'Kutu buku adalah idiom untuk orang yang gemar membaca.'
+                correct: 'gemar membaca', accepted: ['suka membaca', 'rajin membaca', 'gemar baca'], explanation: 'Kutu buku adalah idiom untuk orang yang gemar membaca.'
             },
             {
                 id: 'B49', type: 'single', domain: 'Informasi: Menentukan Judul Tepat',
@@ -1210,7 +1386,7 @@
                 passageTitle: 'Teks Singkat',
                 passage: 'Ia tetap berangkat ke sekolah ... hujan turun sejak pagi.',
                 text: 'Kata hubung yang menyatakan pertentangan pada kalimat tersebut adalah .... (1 kata)',
-                correct: 'meskipun', explanation: 'Konjungsi "meskipun" atau "walaupun" menyatakan pertentangan.'
+                correct: 'meskipun', accepted: ['walaupun', 'biarpun'], explanation: 'Konjungsi "meskipun" atau "walaupun" menyatakan pertentangan.'
             },
             {
                 id: 'B54', type: 'single', domain: 'Informasi: Struktur Teks Ulasan',
@@ -1225,8 +1401,8 @@
                 passageTitle: 'Cuplikan Cerpen',
                 passage: 'Di tengah padatnya jadwal lomba, Arif menyempatkan mengajari adiknya membaca peta sebelum berangkat.',
                 text: 'Watak tokoh Arif yang tergambar dari kutipan tersebut adalah .... (Pilih lebih dari satu)',
-                options: ['Peduli', 'Berbagi pengetahuan', 'Tanggung jawab', 'Acuh tak acuh'],
-                correct: [0, 1, 2], explanation: 'Tindakan membantu adik menunjukkan kepedulian dan tanggung jawab.'
+                options: ['Peduli', 'Berbagi pengetahuan', 'Sombong', 'Acuh tak acuh'],
+                correct: [0, 1], explanation: 'Tindakan menyempatkan mengajari adik menunjukkan kepedulian dan sikap berbagi pengetahuan.'
             },
             {
                 id: 'B56', type: 'single', domain: 'Kebahasaan: Parafrasa',
@@ -1283,7 +1459,7 @@
         ];
 
         // ==================== 2. PENGACAKAN & PENYIMPANAN LOKAL ====================
-        const STORAGE_KEY = 'cbt_tka_smp453_literasi_v5';
+        const STORAGE_KEY = 'cbt_tka_smp453_literasi_v6';
         const EXAM_TOKEN = 'TKA2026';
         const PROCTOR_TOKEN = '453';
         const PROCTOR_PIN = '453';
@@ -1297,29 +1473,76 @@
             return copy;
         }
 
-        function prepareRandomizedQuestions(rawList, shuffleOptions = true, pickCount = null) {
-            let shuffledQuestions = shuffleArray(rawList);
-            if (typeof pickCount === 'number' && pickCount > 0 && pickCount < shuffledQuestions.length) {
-                shuffledQuestions = shuffledQuestions.slice(0, pickCount);
-            }
-            return shuffledQuestions.map((q) => {
-                const cloned = JSON.parse(JSON.stringify(q));
-                if (!shuffleOptions || !Array.isArray(cloned.options) || cloned.type === 'truefalse') {
-                    return cloned;
-                }
-                const indexedOpts = cloned.options.map((text, origIdx) => ({ text, origIdx }));
-                const shuffledOpts = shuffleArray(indexedOpts);
-                cloned.options = shuffledOpts.map(o => o.text);
+        // Soal yang berbagi satu bacaan/stimulus wajib tetap sekelompok saat pengacakan:
+        // seluruh anggota grup masuk bersama atau tidak sama sekali, dengan urutan mengikuti teks asli.
+        const STIMULUS_GROUPS = {
+            cerpen_peta: ['B1', 'B2', 'B3', 'B4', 'B5'],
+            artikel_daya_ingat: ['B6', 'B7', 'B8', 'B9', 'B10'],
+            laporan_kompos: ['B12', 'B13', 'B14'],
+            ulasan_peta_kota: ['B18', 'B19', 'B20'],
+            eksplanasi_embun: ['B26', 'B27']
+        };
 
-                if (cloned.type === 'single') {
-                    cloned.correct = shuffledOpts.findIndex(o => o.origIdx === q.correct);
-                } else if (cloned.type === 'multiple' && Array.isArray(q.correct)) {
-                    cloned.correct = q.correct
-                        .map(origIdx => shuffledOpts.findIndex(o => o.origIdx === origIdx))
-                        .sort((a, b) => a - b);
-                }
-                return cloned;
+        function buildQuestionUnits(rawList) {
+            const byId = new Map(rawList.map(q => [q.id, q]));
+            const used = new Set();
+            const units = [];
+            for (const ids of Object.values(STIMULUS_GROUPS)) {
+                const members = ids.map(id => byId.get(id)).filter(Boolean);
+                members.forEach(q => used.add(q.id));
+                if (members.length) units.push({ group: true, questions: members });
+            }
+            rawList.forEach(q => {
+                if (!used.has(q.id)) units.push({ group: false, questions: [q] });
             });
+            return units;
+        }
+
+        function shuffleQuestionOptions(q) {
+            const cloned = JSON.parse(JSON.stringify(q));
+            const canShuffle = ['single', 'multiple'].includes(cloned.type) && Array.isArray(cloned.options);
+            if (!canShuffle) return cloned;
+            const indexedOpts = cloned.options.map((text, origIdx) => ({ text, origIdx }));
+            const shuffledOpts = shuffleArray(indexedOpts);
+            cloned.options = shuffledOpts.map(o => o.text);
+
+            if (cloned.type === 'single') {
+                cloned.correct = shuffledOpts.findIndex(o => o.origIdx === q.correct);
+            } else if (Array.isArray(q.correct)) {
+                cloned.correct = q.correct
+                    .map(origIdx => shuffledOpts.findIndex(o => o.origIdx === origIdx))
+                    .sort((a, b) => a - b);
+            }
+            return cloned;
+        }
+
+        function prepareRandomizedQuestions(rawList, shuffleOptions = true, pickCount = null) {
+            const limit = typeof pickCount === 'number' && pickCount > 0
+                ? Math.min(pickCount, rawList.length)
+                : rawList.length;
+            const units = shuffleArray(buildQuestionUnits(rawList));
+            const selectedUnits = [];
+            let total = 0;
+
+            // Pilih unit utuh (grup stimulus atau soal mandiri) tanpa pernah memotong grup.
+            for (const unit of units) {
+                if (total + unit.questions.length <= limit) {
+                    selectedUnits.push(unit);
+                    total += unit.questions.length;
+                }
+            }
+            // Sisa slot diisi hanya dari soal mandiri yang belum terpilih.
+            const leftoverStandalone = shuffleArray(
+                units.filter(u => !u.group && !selectedUnits.includes(u)).flatMap(u => u.questions)
+            );
+            while (total < limit && leftoverStandalone.length) {
+                selectedUnits.push({ group: false, questions: [leftoverStandalone.shift()] });
+                total++;
+            }
+
+            const ordered = shuffleArray(selectedUnits);
+            const picked = ordered.flatMap(u => u.questions);
+            return shuffleOptions ? picked.map(shuffleQuestionOptions) : picked.map(q => JSON.parse(JSON.stringify(q)));
         }
 
         const state = {
@@ -1381,8 +1604,8 @@
             document.getElementById('headerStudentName').textContent = state.student.name;
             const proctorLabel = state.student.proctorId ? ` • ${state.student.proctorId}` : '';
             document.getElementById('headerStudentClass').textContent = `Kelas ${state.student.className}${proctorLabel}`;
-            document.getElementById('headerStudentBadge').classList.remove('hidden');
-            document.getElementById('lockScreenBtn').classList.remove('hidden');
+            document.getElementById('headerStudentBadge').classList.add('student-badge-on');
+            document.getElementById('lockScreenBtn').classList.add('lock-on');
         }
 
         function saveSessionToStorage() {
@@ -1586,6 +1809,13 @@
         }
 
         function resumeExamFullscreen() {
+            // V5: tombol/tap tidak boleh jalan buntu — saat terkunci pelanggaran, arahkan ke input PIN pengawas.
+            if (state.isLockedByViolation) {
+                setElementHidden('resumeExamBox', true);
+                setElementHidden('proctorUnlockBox', false);
+                setElementHidden('securityModal', false);
+                return;
+            }
             enterFullscreen();
             setElementHidden('securityModal', true);
         }
@@ -1801,7 +2031,7 @@
 
             const stageBadge = document.getElementById('stageBadge');
             stageBadge.textContent = cfg.title;
-            stageBadge.className = `px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${cfg.badgeClass}`;
+            stageBadge.className = `px-2.5 sm:px-3 py-1 rounded-lg font-extrabold text-[11px] sm:text-sm ${cfg.badgeClass}`;
             document.getElementById('totalQNumDisplay').textContent = questions.length;
 
             saveSessionToStorage();
@@ -1896,7 +2126,7 @@
                         if (q.type === 'matrix' && Array.isArray(q.statements)) {
                 const ansObj = (savedAns && typeof savedAns === 'object') ? savedAns : {};
                 const cols = q.columns || ['Benar', 'Salah'];
-                return '<div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-slate-700"><tr><th class="p-3 font-bold">Pernyataan</th>' +
+                return '<div class="q-matrix-scroll overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-slate-700"><tr><th class="p-3 font-bold">Pernyataan</th>' +
                     cols.map(function(c) { return '<th class="p-3 font-bold text-center w-28">' + escapeHtml(c) + '</th>'; }).join('') +
                     '</tr></thead><tbody class="divide-y divide-slate-200">' +
                     q.statements.map(function(st, rIdx) {
@@ -1941,7 +2171,7 @@
 
             const container = document.getElementById('questionBodyContainer');
             const fontClasses = { sm: 'text-sm', base: 'text-base', lg: 'text-lg' };
-            container.className = `p-5 sm:p-7 flex-1 leading-relaxed space-y-5 ${fontClasses[state.fontSize]}`;
+            container.className = `p-4 sm:p-7 flex-1 min-w-0 w-full leading-relaxed space-y-5 ${fontClasses[state.fontSize]}`;
 
             if (state.currentStage === 3) {
                 document.getElementById('questionTypeBadge').textContent = 'Survei Lingkungan Belajar (Skala Sikap)';
@@ -1989,21 +2219,21 @@
                 document.getElementById('questionDomainBadge').textContent = q.domain;
 
                 const hasLongPassage = Boolean(q.passage && q.passage.length > 160);
-                const visualHtml = q.svg ? `<div class="my-3">${q.svg}</div>` : '';
+                const visualHtml = q.svg ? `<div class="my-3 q-svg-scroll">${q.svg}</div>` : '';
 
                 if (hasLongPassage) {
                     container.innerHTML = `
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                            <div class="md:col-span-6 bg-amber-50/50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 passage-box shadow-inner">
+                        <div class="q-split">
+                            <div class="bg-amber-50/50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 passage-box shadow-inner min-w-0">
                                 <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-amber-200">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Teks Bacaan</span>
-                                    <span class="text-[10px] font-semibold text-amber-700">Gulir ke bawah untuk membaca penuh</span>
+                                    <span class="shrink-0 whitespace-nowrap text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Teks Bacaan</span>
+                                    <span class="passage-scroll-hint text-right text-[10px] font-semibold text-amber-700">Gulir ke bawah untuk membaca penuh</span>
                                 </div>
                                 ${q.passageTitle ? `<h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-2.5">${q.passageTitle}</h4>` : ''}
                                 <div class="text-slate-800 whitespace-pre-line leading-relaxed">${q.passage}</div>
                                 ${visualHtml}
                             </div>
-                            <div class="md:col-span-6 space-y-4">
+                            <div class="space-y-4 min-w-0">
                                 <p class="font-semibold text-slate-900 whitespace-pre-line">${q.text}</p>
                                 ${renderOptionsHtml(q, savedAns)}
                             </div>
@@ -2107,7 +2337,7 @@
             state.currentQIndex = idx;
             saveSessionToStorage();
             renderQuestion();
-            if (window.innerWidth < 1024) {
+            if (isCompactViewport()) {
                 toggleSidebarMobile(false);
             }
         }
@@ -2141,19 +2371,50 @@
             grid.innerHTML = html;
         }
 
+        function isCompactViewport() {
+            // V6: portrait selalu dianggap layar sempit (satu kolom + sidebar overlay),
+            // berapa pun lebar layout yang dilaporkan browser (termasuk mode desktop).
+            return window.innerWidth < 1024 || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
+        }
         function toggleSidebarMobile(forceState) {
-            const sb = document.getElementById('questionSidebar');
-            if (typeof forceState === 'boolean') {
-                sb.classList.toggle('hidden', !forceState);
+            var sb = document.getElementById('questionSidebar');
+            var bd = document.getElementById('sidebarBackdrop');
+            if (!sb) return;
+            var shouldOpen = typeof forceState === 'boolean' ? forceState : sb.classList.contains('hidden');
+            if (shouldOpen && isCompactViewport()) {
+                sb.classList.remove('hidden');
+                sb.classList.remove('sticky');
+                sb.classList.add('fixed', 'inset-x-3', 'bottom-3', 'z-50', 'shadow-2xl', 'sidebar-mobile');
+                if (bd) bd.classList.remove('hidden');
             } else {
-                sb.classList.toggle('hidden');
-            }
-            if (!sb.classList.contains('hidden')) {
-                sb.classList.add('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
-            } else {
-                sb.classList.remove('fixed', 'inset-x-4', 'top-20', 'z-50', 'shadow-2xl');
+                sb.classList.toggle('hidden', !shouldOpen);
+                sb.classList.remove('fixed', 'inset-x-3', 'bottom-3', 'z-50', 'shadow-2xl', 'sidebar-mobile');
+                sb.classList.add('sticky');
+                if (bd) bd.classList.add('hidden');
+                if (shouldOpen && !isCompactViewport()) sb.classList.remove('hidden');
             }
         }
+        function syncSidebarForViewport() {
+            var sb = document.getElementById('questionSidebar');
+            var bd = document.getElementById('sidebarBackdrop');
+            if (!sb) return;
+            if (!isCompactViewport()) {
+                sb.classList.remove('fixed', 'inset-x-3', 'inset-x-4', 'bottom-3', 'top-20', 'z-50', 'shadow-2xl', 'sidebar-mobile');
+                sb.classList.add('sticky');
+                sb.classList.remove('hidden');
+                if (bd) bd.classList.add('hidden');
+            } else if (bd && sb.classList.contains('sidebar-mobile')) {
+                bd.classList.remove('hidden');
+            }
+        }
+        var __sidebarResizeTimer = null;
+        window.addEventListener('resize', function() {
+            clearTimeout(__sidebarResizeTimer);
+            __sidebarResizeTimer = setTimeout(syncSidebarForViewport, 120);
+        });
+        window.addEventListener('orientationchange', function() {
+            setTimeout(syncSidebarForViewport, 200);
+        });
 
         function setFontSize(size, shouldRender = true) {
             state.fontSize = size;
@@ -2271,7 +2532,13 @@
                 return q.correct.every((val, index) => val === userAns[index]);
             }
             if (q.type === 'short') {
-                return String(userAns).trim().toLowerCase() === String(q.correct).trim().toLowerCase();
+                const norm = s => String(s)
+                    .toLowerCase()
+                    .replace(/[.,!?;:"'()]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const answers = [q.correct, ...(Array.isArray(q.accepted) ? q.accepted : [])];
+                return answers.some(a => norm(userAns) === norm(a));
             }
             if (q.type === 'matrix') {
                 if (!Array.isArray(q.statements) || !userAns || typeof userAns !== 'object') return false;
@@ -2292,7 +2559,7 @@
             disableKioskLock();
 
             const lockBtn = document.getElementById('lockScreenBtn');
-            if (lockBtn) lockBtn.classList.add('hidden');
+            if (lockBtn) { lockBtn.classList.remove('lock-on'); lockBtn.classList.add('hidden'); }
 
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(() => {});
@@ -2355,7 +2622,7 @@
             resViolEl.innerHTML = `${state.violations} Pelanggaran • <span id="resCharacterBadge">${charPredicate}</span>`;
             resViolEl.className = state.violations === 0 ? 'font-bold text-emerald-700 text-right' : 'font-bold text-red-600 text-right';
 
-            document.getElementById('finalNumeracyScore').textContent = literacyScore;
+            document.getElementById('finalLiteracyScore').textContent = literacyScore;
             document.getElementById('resStage1Summary').textContent = `${stage1Correct} / ${s1List.length} Benar`;
             document.getElementById('resStage2Summary').textContent = `${stage2Correct} / ${s2List.length} Benar (${literacyScore}%)`;
             document.getElementById('resStage2Category').textContent = `Kategori: ${categoryText}`;
